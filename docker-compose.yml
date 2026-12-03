@@ -1,0 +1,53 @@
+services:
+
+  db:
+    image: postgres:15-alpine
+    container_name: linguarena_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: linguarena
+    ports:
+      # Puerto 5433 en el host para no chocar con un PostgreSQL local
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  backend:
+    build: ./backend
+    container_name: linguarena_backend
+    restart: always
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./backend/.env
+    environment:
+      # Dentro de la red de Docker la base se llama "db" y usa el puerto 5432
+      - DB_HOST=db
+      - DB_PORT=5432
+    depends_on:
+      - db
+    volumes:
+      - ./backend:/usr/src/app
+      - /usr/src/app/node_modules
+
+  frontend:
+    build: ./frontend
+    container_name: linguarena_frontend
+    restart: always
+    ports:
+      - "5173:5173"
+    environment:
+      # Vite redirige /api al contenedor del backend
+      - API_TARGET=http://backend:3000
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/usr/src/app
+      - /usr/src/app/node_modules
+
+volumes:
+  pgdata:
+    driver: local
