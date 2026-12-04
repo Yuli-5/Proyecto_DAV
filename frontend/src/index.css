@@ -1,0 +1,148 @@
+/* LinguArena - estilos base */
+:root {
+  --color-fondo: #f6f5f1;
+  --color-superficie: #ffffff;
+  --color-texto: #1f2430;
+  --color-texto-suave: #5d6475;
+  --color-borde: #e2e0d8;
+  --color-principal: #2f5d8a;
+  --color-principal-hover: #244a6f;
+  --color-principal-suave: #e8eef5;
+  --color-acento: #e8a33d;
+  --color-exito: #2e7d4f;
+  --color-error: #b3392f;
+  --radio: 12px;
+  --sombra: 0 1px 3px rgba(31, 36, 48, 0.08), 0 4px 12px rgba(31, 36, 48, 0.05);
+  font-family: 'Nunito', system-ui, sans-serif;
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+h1, h2, h3 { margin: 0 0 0.75rem; line-height: 1.2; }
+
+.logo { font-weight: 800; font-size: 1.25rem; color: var(--color-principal); }
+
+/* Botones */
+.btn {
+  font: inherit;
+  font-weight: 700;
+  padding: 0.7rem 1.2rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-principal { background: var(--color-principal); color: #fff; }
+.btn-principal:hover:not(:disabled) { background: var(--color-principal-hover); }
+.btn-secundario { background: var(--color-superficie); border-color: var(--color-borde); color: var(--color-texto); }
+.btn-secundario:hover:not(:disabled) { border-color: var(--color-principal); }
+.btn-grande { padding: 0.85rem 1.5rem; font-size: 1.05rem; }
+
+/* Página de inicio */
+.inicio { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
+.inicio-barra { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 0; }
+.inicio-acciones { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+.inicio-hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+  padding: 3.5rem 0 4rem;
+}
+.inicio-hero h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; }
+.inicio-subtitulo { font-size: 1.15rem; color: var(--color-texto-suave); margin: 0 0 1.75rem; }
+
+/* Tarjeta de ejemplo con una escena y su actividad */
+.inicio-muestra {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: 16px;
+  box-shadow: var(--sombra);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.inicio-etiqueta {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-principal);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.inicio-dialogo {
+  margin: 0;
+  background: var(--color-principal-suave);
+  border-radius: 12px 12px 12px 4px;
+  padding: 0.85rem 1rem;
+}
+.inicio-pregunta { margin: 0; font-weight: 700; }
+.inicio-opciones { display: grid; gap: 0.5rem; }
+.inicio-opcion { border: 1px solid var(--color-borde); border-radius: 8px; padding: 0.6rem 0.9rem; }
+.inicio-opcion.correcta {
+  border-color: var(--color-exito);
+  background: #e8f4ec;
+  color: var(--color-exito);
+  font-weight: 700;
+}
+.inicio-xp {
+  align-self: flex-start;
+  background: #fbf0dc;
+  color: #8a5a12;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+}
+
+.inicio-seccion { padding: 2.5rem 0; }
+.inicio-seccion h2 { font-size: 1.75rem; margin-bottom: 1.5rem; }
+.inicio-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.25rem; }
+.inicio-tarjeta {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 1.5rem;
+}
+.inicio-tarjeta h3 { font-size: 1.1rem; }
+.inicio-tarjeta p { margin: 0; color: var(--color-texto-suave); }
+.inicio-numero {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-principal);
+  color: #fff;
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+}
+
+.inicio-docentes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+  background: var(--color-principal);
+  color: #fff;
+  border-radius: 16px;
+  padding: 2.25rem;
+  margin: 2.5rem 0;
+}
+.inicio-docentes p { margin: 0; max-width: 560px; opacity: 0.9; }
+.inicio-docentes .btn-principal { background: #fff; color: var(--color-principal); }
+
+.inicio-pie { text-align: center; color: var(--color-texto-suave); padding: 2rem 0 3rem; }
+.inicio-temporal { display: grid; place-items: center; gap: 1rem; min-height: 100vh; }
+
+/* Celular */
+@media (max-width: 800px) {
+  .inicio-hero { grid-template-columns: 1fr; padding-top: 2rem; }
+  .inicio-barra .btn-principal { display: none; }
+  .inicio-barra .btn { padding: 0.5rem 0.9rem; }
+  .inicio-hero .inicio-acciones { flex-direction: column; }
+}
