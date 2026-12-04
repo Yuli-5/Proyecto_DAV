@@ -1,32 +1,35 @@
+// Arranca el servidor: espera a la base, crea los usuarios semilla y escucha en el puerto
 import 'dotenv/config';
-import fs from 'node:fs';
-import path from 'node:path';
-import express from 'express';
-import cors from 'cors';
-import swaggerUi from 'swagger-ui-express';
-import YAML from 'yaml';
+import { app } from './app.js';
 import { pool } from './db.js';
+import { crearUsuariosSemilla } from './bootstrap/usuariosSemilla.js';
 
-const app = express();
-app.use(cors());
-app.use(express.json());
+const INTENTOS = 15;
+const ESPERA_MS = 2000;
 
-// Documentación interactiva en http://localhost:3000/docs
-const spec = YAML.parse(fs.readFileSync(path.join(__dirname, '..', 'endpoints.yaml'), 'utf8'));
-app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec));
-
-// Para comprobar que la API y la base responden
-app.get('/api/v1/salud', async (_req, res) => {
-  try {
-    await pool.query('SELECT 1');
-    res.json({ ok: true });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ ok: false, error: 'No hay conexión con la base de datos' });
+// En docker compose el backend arranca antes de que PostgreSQL acepte conexiones
+async function esperarBaseDeDatos() {
+  for (let intento = 1; intento <= INTENTOS; intento++) {
+    try {
+      await pool.query('SELECT 1');
+      return;
+    } catch {
+      console.log(`Esperando a la base de datos (intento ${intento} de ${INTENTOS})...`);
+      await new Promise((resolver) => setTimeout(resolver, ESPERA_MS));
+    }
   }
+  throw new Error('La base de datos no respondió.');
+}
+
+async function iniciar() {
+  await esperarBaseDeDatos();
+  await crearUsuariosSemilla();
+
+  const port = Number(process.env.PORT) || 3000;
+  app.listen(port, () => console.log(`API en http://localhost:${port}`));
+}
+
+iniciar().catch((error) => {
+  console.error('No se pudo iniciar el servidor:', error);
+  process.exit(1);
 });
-
-//PATHS VAN AQUI
-
-const port = Number(process.env.PORT) || 3000;
-app.listen(port, () => console.log(`API en http://localhost:${port}`));
