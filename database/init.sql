@@ -335,3 +335,35 @@ ON CONFLICT (criterio) DO NOTHING;
 -- =====================================================================
 -- grupos
 -- =====================================================================
+
+-- Un grupo es una sección de clase de un docente (RN-07). Los estudiantes entran con codigo_invitacion.
+CREATE TABLE IF NOT EXISTS grupos (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    nombre VARCHAR(80) NOT NULL,
+    seccion VARCHAR(40),
+    codigo_invitacion CHAR(6) UNIQUE NOT NULL,
+    docente_id UUID NOT NULL REFERENCES docentes(id) ON DELETE CASCADE,
+    creado_en TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Un estudiante puede estar en varios grupos (RN-07)
+CREATE TABLE IF NOT EXISTS grupo_estudiantes (
+    grupo_id UUID NOT NULL REFERENCES grupos(id) ON DELETE CASCADE,
+    estudiante_id UUID NOT NULL REFERENCES estudiantes(id) ON DELETE CASCADE,
+    unido_en TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (grupo_id, estudiante_id)
+);
+
+-- Une un grupo con un capítulo y una fecha límite; no se repite el mismo capítulo en un grupo
+CREATE TABLE IF NOT EXISTS asignaciones (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    grupo_id UUID NOT NULL REFERENCES grupos(id) ON DELETE CASCADE,
+    capitulo_id UUID NOT NULL REFERENCES capitulos(id) ON DELETE CASCADE,
+    fecha_limite TIMESTAMP WITH TIME ZONE NOT NULL,
+    fecha_creacion TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (grupo_id, capitulo_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_grupos_docente ON grupos(docente_id);
+CREATE INDEX IF NOT EXISTS idx_grupo_estudiantes_estudiante ON grupo_estudiantes(estudiante_id);
+CREATE INDEX IF NOT EXISTS idx_asignaciones_grupo ON asignaciones(grupo_id);
