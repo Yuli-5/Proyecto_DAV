@@ -1,0 +1,106 @@
+.barra-estado {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 0.75rem 1rem;
+}
+.barra-estado-nivel { display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 240px; font-weight: 800; }
+.barra-xp { flex: 1; height: 12px; background: var(--color-principal-suave); border-radius: 999px; overflow: hidden; }
+.barra-xp-relleno { height: 100%; background: var(--color-principal); border-radius: 999px; transition: width 0.4s ease; }
+.juego-chip { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 800; border-radius: 999px; padding: 0.25rem 0.75rem; }
+.juego-chip-xp { background: #fbf0dc; color: #8a5a12; align-self: flex-start; }
+.juego-chip-monedas { background: #fff6d6; color: #7a5b00; }
+.juego-chip-racha { background: #fde7df; color: #a23d1c; }
+
+/* Jugar capítulo */
+.juego-encabezado { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.escena { display: flex; flex-direction: column; gap: 1rem; }
+.escena-imagen, .escena-video { width: 100%; max-height: 320px; object-fit: cover; border-radius: 8px; background: var(--color-fondo); }
+.escena-narracion { margin: 0; font-size: 1.1rem; }
+.escena-dialogo {
+  margin: 0;
+  font-size: 1.1rem;
+  background: var(--color-principal-suave);
+  border-radius: 12px 12px 12px 4px;
+  padding: 0.85rem 1rem;
+}
+.tarjeta-actividad { display: flex; flex-direction: column; gap: 1rem; }
+.actividad { display: flex; flex-direction: column; gap: 1rem; }
+.actividad-enunciado { margin: 0; font-weight: 700; font-size: 1.1rem; }
+.actividad .btn { align-self: flex-start; }
+.juego-opciones { display: grid; gap: 0.5rem; }
+.juego-opcion {
+  font: inherit;
+  text-align: left;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  cursor: pointer;
+}
+.juego-opcion:hover:not(:disabled) { border-color: var(--color-principal); }
+.juego-opcion-elegida { border-color: var(--color-principal); background: var(--color-principal-suave); font-weight: 700; }
+.juego-opcion-clave { font-weight: 800; color: var(--color-principal); margin-right: 0.35rem; }
+.ordenar-respuesta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 3rem;
+  align-items: center;
+  border-bottom: 2px dashed var(--color-borde);
+  padding: 0.5rem 0;
+}
+.ordenar-fichas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ficha {
+  font: inherit;
+  font-weight: 700;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-bottom-width: 3px;
+  border-radius: 8px;
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+}
+.ficha-puesta { background: var(--color-principal-suave); border-color: #c9d7e6; }
+.emparejar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; }
+.pista { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+.correccion { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; border-radius: 8px; padding: 1rem; border: 1px solid; }
+.correccion p { margin: 0; }
+.correccion-bien { background: #e8f4ec; border-color: #bfdcc9; }
+.correccion-bien > strong { color: var(--color-exito); }
+.correccion-mal { background: #fbeceb; border-color: #efc3bf; }
+.correccion-mal > strong { color: var(--color-error); }
+.juego-acciones { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+/* Estrellas */
+.juego-estrellas { font-size: 1.6rem; letter-spacing: 0.1rem; }
+.juego-estrella-llena { color: var(--color-acento); }
+.juego-estrella-vacia { color: var(--color-borde); }
+
+/* Resultado */
+.resultado-principal { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.resultado-puntaje { display: flex; align-items: baseline; gap: 0.5rem; }
+.resultado-numero { font-size: 3rem; font-weight: 800; color: var(--color-principal); line-height: 1; }
+.juego-resultado .juego-estrellas { font-size: 2.4rem; }
+.recompensas { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+
+/* Insignias */
+.lista-insignias { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.insignia { display: flex; gap: 0.85rem; align-items: center; }
+.insignia p { margin: 0; }
+.insignia-icono {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: #fbf0dc;
+  font-size: 1.6rem;
+}
+.insignia-icono img { width: 2rem; height: 2rem; }
+.insignia-apagada { filter: grayscale(1); opacity: 0.45; }
