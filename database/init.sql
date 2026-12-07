@@ -95,6 +95,7 @@ CREATE TABLE IF NOT EXISTS escenas (
 CREATE TABLE IF NOT EXISTS actividades (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     escena_id UUID NOT NULL REFERENCES escenas(id) ON DELETE CASCADE,
+    orden INTEGER NOT NULL DEFAULT 1, 
     tipo VARCHAR(15) NOT NULL CHECK (tipo IN ('vocabulario','comprension','escucha','escritura','pronunciacion')),
     enunciado TEXT NOT NULL,
     audio_url TEXT,

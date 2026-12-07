@@ -9,7 +9,8 @@ import { pool } from './db.js';
 import { errorHandler, notFoundHandler } from './shared/errores.js';
 import autenticacionRoutes from './modules/autenticacion.js';
 import usuariosRoutes from './modules/usuarios.js';
-import capitulosRoutes from './modules/capitulos/capitulos.routes.js';   // junto a los otros imports
+import capitulosRoutes from './modules/capitulos/capitulos.routes.js';   
+import nivelacionRoutes from './modules/nivelacion/nivelacion.routes.js';
 
 
 export const app = express();
@@ -32,6 +33,7 @@ app.get('/api/v1/health', async (_req, res) => {
 app.use('/api/v1', autenticacionRoutes);
 app.use('/api/v1', usuariosRoutes);
 app.use('/api/v1', capitulosRoutes);
+app.use('/api/v1', nivelacionRoutes);
 
 // Siempre al final
 app.use(notFoundHandler);

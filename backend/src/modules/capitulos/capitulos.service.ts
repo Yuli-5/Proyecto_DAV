@@ -2,6 +2,7 @@
 import { AppError } from '../../shared/errores.js';
 import * as repo from './capitulos.repository.js';
 
+export type { StorylineNueva } from './capitulos.repository.js';
 export type ConsultaCatalogo = { nivelMCER: string | null; tema: string | null; pagina: number; limite: number };
 type EstadoCapitulo = 'bloqueado' | 'disponible' | 'en_curso' | 'completado';
 type ProgresoBasico = { estado: EstadoCapitulo; estrellas: number | null };
@@ -25,6 +26,11 @@ export async function listarStorylines(usuarioId: string, c: ConsultaCatalogo) {
   };
 }
 
+// Lo usa nivelacion para recomendar al terminar la prueba (RN-06): las publicadas del nivel asignado
+export async function storylinesRecomendadas(nivelMCER: string) {
+  return repo.listarStorylinesPublicadas({ nivelMCER, tema: null, nivelEstudiante: nivelMCER, limite: 100, desplazamiento: 0 });
+}
+
 // TEMPORAL: cuando I3 tenga progreso.progresoDe(estudianteIds, capituloIds), cambiar esto por esa función.
 // Devuelve el progreso por id de capítulo; sin datos, todos quedan sin progreso.
 async function progresoDe(_estudianteId: string, _capituloIds: string[]) {
@@ -46,7 +52,7 @@ async function estadosDe(estudianteId: string, capituloIds: string[]) {
 
 // GET /storylines/{id}: la storyline con el estado del estudiante en cada capítulo
 export async function obtenerStoryline(usuarioId: string, rol: string, storylineId: string) {
-  const storyline = await repo.obtenerStorylinePublicada(storylineId);
+  const storyline = await repo.obtenerStoryline(storylineId, true);
   if (!storyline) throw new AppError(404, 'NO_ENCONTRADO', 'La storyline no existe.');
 
   // Docentes y administradores solo consultan: no tienen estado por capítulo
@@ -92,4 +98,34 @@ export async function obtenerCapitulo(usuarioId: string, rol: string, capituloId
       completadoEn: null,
     },
   };
+}
+
+// La usa grupos (I4) para validar asignaciones y mostrar el título.
+// Devuelve null si el capítulo no existe; "publicado" dice si su storyline ya está publicada.
+export async function resumenCapitulo(capituloId: string) {
+  return repo.resumenCapitulo(capituloId);
+}
+
+// POST /admin/storylines: crea la storyline como borrador, con todo su contenido
+export async function crearStoryline(datos: repo.StorylineNueva) {
+  if (await repo.existeTitulo(datos.titulo))
+    throw new AppError(409, 'CONFLICTO', 'Ya existe una storyline con ese título.');
+  const id = await repo.crearStorylineCompleta(datos);
+  return repo.obtenerStoryline(id, false);
+}
+
+// PATCH /admin/storylines/{id}: edita datos generales o publica
+export async function actualizarStoryline(storylineId: string, cambios: Record<string, unknown>) {
+  const actual = await repo.obtenerStoryline(storylineId, false);
+  if (!actual) throw new AppError(404, 'NO_ENCONTRADO', 'La storyline no existe.');
+
+  if (typeof cambios.titulo === 'string' && (await repo.existeTitulo(cambios.titulo, storylineId)))
+    throw new AppError(409, 'CONFLICTO', 'Ya existe una storyline con ese título.');
+
+  // Para publicar, cada capítulo necesita al menos una escena (RN-09)
+  if (cambios.publicada === true && (await repo.contarCapitulosSinEscenas(storylineId)) > 0)
+    throw new AppError(409, 'CONFLICTO', 'La storyline no se puede publicar porque tiene capítulos sin escenas.');
+
+  await repo.actualizarStoryline(storylineId, cambios);
+  return repo.obtenerStoryline(storylineId, false);
 }
