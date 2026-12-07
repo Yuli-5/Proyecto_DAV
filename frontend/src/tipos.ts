@@ -36,3 +36,11 @@ export interface AuthResponse {
   usuario: Perfil;
   tokens: Tokens;
 }
+
+export type Vista =
+  | 'catalogo' | 'storyline' | 'pruebaNivel' | 'insignias' | 'unirseGrupo'
+  | 'misGrupos' | 'carga' | 'perfil';
+
+export type Params = { storylineId?: string; capituloId?: string };
+
+export type Navegar = (vista: Vista, params?: Params) => void;

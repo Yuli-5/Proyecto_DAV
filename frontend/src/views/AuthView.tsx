@@ -9,7 +9,7 @@ type Modo = 'login' | 'registro';
 type Props = {
   modoInicial: Modo;
   alVolver: () => void;
-  alEntrar: (usuario: Perfil) => void;
+  alEntrar: (usuario: Perfil, esRegistro: boolean) => void;
 };
 
 const OPCIONES_ROL = [
@@ -61,7 +61,7 @@ export default function AuthView({ modoInicial, alVolver, alEntrar }: Props) {
               },
             });
       guardarTokens(respuesta.tokens);
-      alEntrar(respuesta.usuario);
+      alEntrar(respuesta.usuario, modo === 'registro');
     } catch (err) {
       setError(err instanceof ApiError ? err.mensajeCompleto() : 'Ocurrió un error inesperado.');
       setEnviando(false);

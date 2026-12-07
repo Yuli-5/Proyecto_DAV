@@ -232,6 +232,19 @@ h1, h2, h3 { margin: 0 0 0.75rem; line-height: 1.2; }
   border-bottom: 1px solid var(--color-borde);
 }
 .app-usuario { margin-left: auto; font-weight: 700; color: var(--color-texto-suave); }
+
+.app-menu { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+.app-menu-item {
+  padding: 0.45rem 0.8rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-texto-suave);
+  font-weight: 600;
+  cursor: pointer;
+}
+.app-menu-item:hover { background: var(--color-principal-suave); }
+.app-menu-item[aria-current='page'] { background: var(--color-principal-suave); color: var(--color-principal); }
 .app-contenido { max-width: 1120px; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
 
 /* Vistas */
