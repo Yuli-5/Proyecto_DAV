@@ -35,3 +35,22 @@ export async function listarStorylines(req: Request, res: Response) {
   };
   res.json(await service.listarStorylines(req.usuario!.sub, consulta));
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// GET /storylines/{storylineId}
+export async function obtenerStoryline(req: Request, res: Response) {
+  const id = String(req.params.storylineId);
+  // Un id mal formado no puede existir: 404 en vez de dejar que la base lance un error
+  if (!UUID.test(id)) throw new AppError(404, 'NO_ENCONTRADO', 'La storyline no existe.');
+  const { sub, rol } = req.usuario!;
+  res.json(await service.obtenerStoryline(sub, rol, id));
+}
+
+// GET /capitulos/{capituloId}
+export async function obtenerCapitulo(req: Request, res: Response) {
+  const id = String(req.params.capituloId);
+  if (!UUID.test(id)) throw new AppError(404, 'NO_ENCONTRADO', 'El capítulo no existe.');
+  const { sub, rol } = req.usuario!;
+  res.json(await service.obtenerCapitulo(sub, rol, id));
+}
