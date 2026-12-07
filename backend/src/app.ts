@@ -11,7 +11,8 @@ import autenticacionRoutes from './modules/autenticacion.js';
 import usuariosRoutes from './modules/usuarios.js';
 import capitulosRoutes from './modules/capitulos/capitulos.routes.js';   
 import nivelacionRoutes from './modules/nivelacion/nivelacion.routes.js';
-
+import progresoRoutes from './modules/progreso/progreso.routes.js';
+import gamificacionRoutes from './modules/gamificacion/gamificacion.routes.js';
 
 export const app = express();
 
@@ -34,6 +35,8 @@ app.use('/api/v1', autenticacionRoutes);
 app.use('/api/v1', usuariosRoutes);
 app.use('/api/v1', capitulosRoutes);
 app.use('/api/v1', nivelacionRoutes);
+app.use('/api/v1', progresoRoutes); 
+app.use('/api/v1', gamificacionRoutes); 
 
 // Siempre al final
 app.use(notFoundHandler);
