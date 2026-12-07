@@ -1,10 +1,8 @@
-// Tipos compartidos del frontend (siguen los esquemas de backend/endpoints.yaml)
+
 
 export type Rol = 'estudiante' | 'docente' | 'administrador';
 
 export type NivelMCER = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
-
-// "PerfilUsuario": los campos de estudiante y de docente solo vienen según el rol
 export interface Perfil {
   id: string;
   nombre: string;
@@ -39,7 +37,7 @@ export interface AuthResponse {
 
 export type Vista =
   | 'catalogo' | 'storyline' | 'pruebaNivel' | 'insignias' | 'unirseGrupo'
-  | 'misGrupos' | 'carga' | 'perfil';
+  | 'misGrupos' | 'carga' | 'perfil' | 'jugarCapitulo';
 
 export type Params = { storylineId?: string; capituloId?: string };
 
