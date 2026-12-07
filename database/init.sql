@@ -263,6 +263,74 @@ ON CONFLICT DO NOTHING;
 -- progreso y gamificación
 -- =====================================================================
 
+CREATE TABLE IF NOT EXISTS progreso_capitulo (
+    estudiante_id UUID NOT NULL REFERENCES estudiantes(id) ON DELETE CASCADE,
+    capitulo_id UUID NOT NULL REFERENCES capitulos(id) ON DELETE CASCADE,
+    estado VARCHAR(12) NOT NULL DEFAULT 'disponible'
+        CHECK (estado IN ('bloqueado', 'disponible', 'en_curso', 'completado')),
+    escena_actual INTEGER CHECK (escena_actual >= 1),           
+    partida INTEGER NOT NULL DEFAULT 0,                          
+    puntaje INTEGER CHECK (puntaje BETWEEN 0 AND 100),          
+    estrellas INTEGER CHECK (estrellas BETWEEN 1 AND 3),         
+    completado_en TIMESTAMP WITH TIME ZONE,                      
+    iniciado_en TIMESTAMP WITH TIME ZONE,                        
+    tiempo_total_segundos INTEGER NOT NULL DEFAULT 0,            
+    PRIMARY KEY (estudiante_id, capitulo_id)
+);
+
+CREATE TABLE IF NOT EXISTS intentos_actividad (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    estudiante_id UUID NOT NULL REFERENCES estudiantes(id) ON DELETE CASCADE,
+    actividad_id UUID NOT NULL REFERENCES actividades(id) ON DELETE CASCADE,
+    capitulo_id UUID NOT NULL REFERENCES capitulos(id) ON DELETE CASCADE,
+    partida INTEGER NOT NULL,
+    respuesta JSONB NOT NULL,
+    es_correcta BOOLEAN NOT NULL,
+    uso_pista BOOLEAN NOT NULL DEFAULT FALSE,
+    numero_intento INTEGER NOT NULL CHECK (numero_intento >= 1),
+    fecha TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_intentos_partida ON intentos_actividad(estudiante_id, capitulo_id, partida);
+
+-- Pistas que ya pagó el estudiante
+CREATE TABLE IF NOT EXISTS pistas_compradas (
+    estudiante_id UUID NOT NULL REFERENCES estudiantes(id) ON DELETE CASCADE,
+    actividad_id UUID NOT NULL REFERENCES actividades(id) ON DELETE CASCADE,
+    costo INTEGER NOT NULL CHECK (costo >= 0),
+    fecha TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (estudiante_id, actividad_id)
+);
+
+CREATE TABLE IF NOT EXISTS insignias (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    nombre VARCHAR(60) NOT NULL,
+    descripcion VARCHAR(200) NOT NULL,
+    criterio VARCHAR(40) UNIQUE NOT NULL,
+    icono_url TEXT NOT NULL,
+    xp INTEGER NOT NULL DEFAULT 0 CHECK (xp >= 0)                
+);
+
+-- Logros del diagrama de clases: une un estudiante con una insignia
+CREATE TABLE IF NOT EXISTS logros (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    estudiante_id UUID NOT NULL REFERENCES estudiantes(id) ON DELETE CASCADE,
+    insignia_id UUID NOT NULL REFERENCES insignias(id) ON DELETE CASCADE,
+    fecha_obtencion TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (estudiante_id, insignia_id)
+);
+
+-- Insignias (gamificacion revisa los criterios al finalizar un capítulo)
+INSERT INTO insignias (nombre, descripcion, criterio, icono_url, xp) VALUES
+    ('Primer capítulo', 'Aprueba tu primer capítulo.', 'PRIMER_CAPITULO', 'https://api.iconify.design/twemoji/open-book.svg', 20),
+    ('Lector constante', 'Aprueba 3 capítulos.', 'TRES_CAPITULOS', 'https://api.iconify.design/twemoji/books.svg', 50),
+    ('Puntaje perfecto', 'Termina un capítulo con 100 puntos.', 'PUNTAJE_PERFECTO', 'https://api.iconify.design/twemoji/bullseye.svg', 30),
+    ('Sin ayuda', 'Aprueba un capítulo sin pedir pistas.', 'SIN_PISTAS', 'https://api.iconify.design/twemoji/flexed-biceps.svg', 20),
+    ('En racha', 'Practica 3 días seguidos.', 'RACHA_3_DIAS', 'https://api.iconify.design/twemoji/fire.svg', 30),
+    ('Constancia', 'Practica 7 días seguidos.', 'RACHA_7_DIAS', 'https://api.iconify.design/twemoji/calendar.svg', 70),
+    ('500 XP', 'Junta 500 puntos de experiencia.', 'XP_500', 'https://api.iconify.design/twemoji/star.svg', 0)
+ON CONFLICT (criterio) DO NOTHING;
+
 
 -- =====================================================================
 -- grupos
