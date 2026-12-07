@@ -11,9 +11,15 @@ import MisInsigniasView from './views/MisInsigniasView';
 import UnirseGrupoView from './views/UnirseGrupoView';
 import MisGruposView from './views/MisGruposView';
 import CargaView from './views/CargaView';
+import DetalleGrupoView from './views/DetalleGrupoView';
+import ProgresoGrupoView from './views/ProgresoGrupoView';
+import ProgresoEstudianteView from './views/ProgresoEstudianteView';
 
 type PantallaSinSesion = 'inicio' | 'login' | 'registro';
 type Ubicacion = { vista: Vista; params: Params };
+
+// Vistas a las que se llega desde otra vista (no están en el menú)
+const VISTAS_INTERNAS: Vista[] = ['storyline', 'detalleGrupo', 'progresoGrupo', 'progresoEstudiante'];
 
 // Menú según el rol
 const MENU: Record<Rol, { vista: Vista; texto: string }[]> = {
@@ -39,6 +45,15 @@ const VISTA_INICIAL: Record<Rol, Vista> = {
   docente: 'misGrupos',
   administrador: 'carga',
 };
+
+// Marca en el menú la sección a la que pertenece la vista actual
+function enSeccion(vista: Vista, item: Vista, rol: Rol) {
+  if (vista === item) return true;
+  if (vista === 'storyline') return item === 'catalogo';
+  if (vista === 'detalleGrupo') return item === (rol === 'docente' ? 'misGrupos' : 'unirseGrupo');
+  if (vista === 'progresoGrupo' || vista === 'progresoEstudiante') return item === 'misGrupos';
+  return false;
+}
 
 export default function App() {
   const [usuario, setUsuario] = useState<Perfil | null>(null);
@@ -105,7 +120,7 @@ export default function App() {
   // Si la vista no pertenece al rol, se cae a la inicial del rol
   let vista: Vista = VISTA_INICIAL[usuario.rol];
   let params: Params = {};
-  if (ubicacion && (ubicacion.vista === 'storyline' || menu.some((m) => m.vista === ubicacion.vista))) {
+  if (ubicacion && (VISTAS_INTERNAS.includes(ubicacion.vista) || menu.some((m) => m.vista === ubicacion.vista))) {
     vista = ubicacion.vista;
     params = ubicacion.params;
   }
@@ -137,6 +152,29 @@ export default function App() {
     case 'misGrupos':
       contenido = <MisGruposView navegar={navegar} />;
       break;
+    case 'detalleGrupo':
+      contenido = params.grupoId ? (
+        <DetalleGrupoView navegar={navegar} grupoId={params.grupoId} usuario={usuario} />
+      ) : (
+        <MisGruposView navegar={navegar} />
+      );
+      break;
+    case 'progresoGrupo':
+      contenido =
+        usuario.rol === 'docente' && params.grupoId ? (
+          <ProgresoGrupoView navegar={navegar} grupoId={params.grupoId} />
+        ) : (
+          <MisGruposView navegar={navegar} />
+        );
+      break;
+    case 'progresoEstudiante':
+      contenido =
+        usuario.rol === 'docente' && params.grupoId && params.estudianteId ? (
+          <ProgresoEstudianteView navegar={navegar} grupoId={params.grupoId} estudianteId={params.estudianteId} />
+        ) : (
+          <MisGruposView navegar={navegar} />
+        );
+      break;
     case 'carga':
       contenido = <CargaView navegar={navegar} />;
       break;
@@ -154,7 +192,7 @@ export default function App() {
             <button
               key={item.vista}
               className="app-menu-item"
-              aria-current={vista === item.vista || (vista === 'storyline' && item.vista === 'catalogo') ? 'page' : undefined}
+              aria-current={enSeccion(vista, item.vista, usuario.rol) ? 'page' : undefined}
               onClick={() => navegar(item.vista)}
             >
               {item.texto}

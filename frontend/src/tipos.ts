@@ -37,8 +37,9 @@ export interface AuthResponse {
 
 export type Vista =
   | 'catalogo' | 'storyline' | 'pruebaNivel' | 'insignias' | 'unirseGrupo'
-  | 'misGrupos' | 'carga' | 'perfil' | 'jugarCapitulo';
+  | 'misGrupos' | 'carga' | 'perfil' | 'jugarCapitulo'
+  | 'detalleGrupo' | 'progresoGrupo' | 'progresoEstudiante';
 
-export type Params = { storylineId?: string; capituloId?: string };
+export type Params = { storylineId?: string; capituloId?: string; grupoId?: string; estudianteId?: string };
 
 export type Navegar = (vista: Vista, params?: Params) => void;
