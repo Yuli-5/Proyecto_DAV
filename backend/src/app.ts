@@ -9,11 +9,14 @@ import { pool } from './db.js';
 import { errorHandler, notFoundHandler } from './shared/errores.js';
 import autenticacionRoutes from './modules/autenticacion.js';
 import usuariosRoutes from './modules/usuarios.js';
+import capitulosRoutes from './modules/capitulos/capitulos.routes.js';   // junto a los otros imports
+
 
 export const app = express();
 
 app.use(cors());
 app.use(express.json());
+
 
 // Documentación interactiva en http://localhost:3000/api-docs
 const spec = YAML.parse(fs.readFileSync(path.join(__dirname, '..', 'endpoints.yaml'), 'utf8'));
@@ -28,6 +31,7 @@ app.get('/api/v1/health', async (_req, res) => {
 // Rutas de cada módulo
 app.use('/api/v1', autenticacionRoutes);
 app.use('/api/v1', usuariosRoutes);
+app.use('/api/v1', capitulosRoutes);
 
 // Siempre al final
 app.use(notFoundHandler);

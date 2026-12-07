@@ -52,6 +52,211 @@ CREATE INDEX IF NOT EXISTS idx_sesiones_usuario ON sesiones(usuario_id);
 -- capítulos (storylines, capitulos, escenas, actividades) y nivelación
 -- =====================================================================
 
+CREATE TABLE IF NOT EXISTS storylines (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    titulo VARCHAR(120) NOT NULL,
+    tema VARCHAR(60) NOT NULL,
+    nivel_mcer VARCHAR(2) NOT NULL CHECK (nivel_mcer IN ('A1','A2','B1','B2','C1','C2')),
+    descripcion TEXT,
+    portada_url TEXT,
+    publicada BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS personajes (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    storyline_id UUID NOT NULL REFERENCES storylines(id) ON DELETE CASCADE,
+    nombre VARCHAR(60) NOT NULL,
+    descripcion TEXT,
+    avatar_url TEXT,
+    UNIQUE (storyline_id, nombre)
+);
+
+CREATE TABLE IF NOT EXISTS capitulos (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    storyline_id UUID NOT NULL REFERENCES storylines(id) ON DELETE CASCADE,
+    numero INTEGER NOT NULL CHECK (numero >= 1),
+    titulo VARCHAR(120) NOT NULL,
+    puntaje_minimo INTEGER NOT NULL DEFAULT 60 CHECK (puntaje_minimo BETWEEN 0 AND 100),
+    UNIQUE (storyline_id, numero)
+);
+
+CREATE TABLE IF NOT EXISTS escenas (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    capitulo_id UUID NOT NULL REFERENCES capitulos(id) ON DELETE CASCADE,
+    orden INTEGER NOT NULL CHECK (orden >= 1),
+    tipo VARCHAR(10) NOT NULL CHECK (tipo IN ('narracion','dialogo')),
+    texto TEXT NOT NULL,
+    personaje_id UUID REFERENCES personajes(id) ON DELETE SET NULL,
+    imagen_url TEXT,
+    audio_url TEXT,
+    UNIQUE (capitulo_id, orden)
+);
+
+CREATE TABLE IF NOT EXISTS actividades (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    escena_id UUID NOT NULL REFERENCES escenas(id) ON DELETE CASCADE,
+    tipo VARCHAR(15) NOT NULL CHECK (tipo IN ('vocabulario','comprension','escucha','escritura','pronunciacion')),
+    enunciado TEXT NOT NULL,
+    audio_url TEXT,
+    opciones JSONB,               -- [{"clave":"a","texto":"..."}] o NULL si es texto libre
+    respuesta_correcta JSONB NOT NULL,  -- "a", "texto esperado" o ["a","c"] (ordenar/emparejar)
+    explicacion TEXT,
+    pista TEXT,
+    costo_pista INTEGER NOT NULL DEFAULT 0,
+    xp INTEGER NOT NULL DEFAULT 0
+);
+
+-- Preguntas de la prueba de nivel (cada una pertenece a un nivel MCER para calificar)
+CREATE TABLE IF NOT EXISTS preguntas_nivel (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    nivel_mcer VARCHAR(2) NOT NULL CHECK (nivel_mcer IN ('A1','A2','B1','B2','C1','C2')),
+    tipo VARCHAR(15) NOT NULL CHECK (tipo IN ('vocabulario','comprension','escucha','escritura','pronunciacion')),
+    enunciado TEXT NOT NULL,
+    contexto TEXT,
+    audio_url TEXT,
+    opciones JSONB,
+    respuesta_correcta JSONB NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS pruebas_nivel (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    estudiante_id UUID NOT NULL REFERENCES estudiantes(id) ON DELETE CASCADE,
+    fecha TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    estado VARCHAR(12) NOT NULL DEFAULT 'en_curso' CHECK (estado IN ('en_curso','completada')),
+    puntaje INTEGER CHECK (puntaje BETWEEN 0 AND 100),
+    nivel_asignado VARCHAR(2) CHECK (nivel_asignado IN ('A1','A2','B1','B2','C1','C2'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_capitulos_storyline ON capitulos(storyline_id);
+CREATE INDEX IF NOT EXISTS idx_pruebas_estudiante ON pruebas_nivel(estudiante_id);
+
+-- ---------------------------------------------------------------------
+-- Datos semilla: primera storyline y preguntas de la prueba de nivel
+-- (ids fijos para que ON CONFLICT evite duplicados si se vuelve a ejecutar)
+-- ---------------------------------------------------------------------
+
+INSERT INTO storylines (id, titulo, tema, nivel_mcer, descripcion, portada_url, publicada) VALUES
+('10000000-0000-4000-8000-000000000001', 'Tu primer día como ingeniero', 'Ingeniería', 'A2',
+ 'Conoce a tu equipo, entiende tus primeras tareas y sobrevive a tu primera reunión en inglés.',
+ 'https://cdn.linguarena.app/portadas/primer-dia.png', TRUE)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO personajes (id, storyline_id, nombre, descripcion, avatar_url) VALUES
+('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'Maya',
+ 'Tu mentora, ingeniera de software senior.', 'https://cdn.linguarena.app/avatares/maya.png'),
+('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'Leo',
+ 'Compañero de equipo, siempre con prisa.', NULL)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO capitulos (id, storyline_id, numero, titulo, puntaje_minimo) VALUES
+('30000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 1, 'Welcome to the team', 60),
+('30000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 2, 'Your first task', 60),
+('30000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', 3, 'The first meeting', 60)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO escenas (id, capitulo_id, orden, tipo, texto, personaje_id, imagen_url, audio_url) VALUES
+-- Capítulo 1
+('40000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001', 1, 'narracion',
+ 'It is your first morning at the office. A woman waves at you from her desk.',
+ NULL, 'https://cdn.linguarena.app/escenas/oficina.png', NULL),
+('40000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000001', 2, 'dialogo',
+ 'Maya: Hi! I''m Maya. Your first deadline is on Friday.',
+ '20000000-0000-4000-8000-000000000001', NULL, 'https://cdn.linguarena.app/audios/c1e2.mp3'),
+('40000000-0000-4000-8000-000000000003', '30000000-0000-4000-8000-000000000001', 3, 'dialogo',
+ 'Leo: Hey! I''m Leo. Do you want some coffee before the meeting?',
+ '20000000-0000-4000-8000-000000000002', NULL, 'https://cdn.linguarena.app/audios/c1e3.mp3'),
+-- Capítulo 2
+('40000000-0000-4000-8000-000000000004', '30000000-0000-4000-8000-000000000002', 1, 'narracion',
+ 'Maya gives you a laptop and a list of tasks for the week.',
+ NULL, 'https://cdn.linguarena.app/escenas/laptop.png', NULL),
+('40000000-0000-4000-8000-000000000005', '30000000-0000-4000-8000-000000000002', 2, 'dialogo',
+ 'Maya: Please finish the report and send it to the team by Wednesday.',
+ '20000000-0000-4000-8000-000000000001', NULL, 'https://cdn.linguarena.app/audios/c2e2.mp3'),
+('40000000-0000-4000-8000-000000000006', '30000000-0000-4000-8000-000000000002', 3, 'dialogo',
+ 'Leo: Don''t worry, I can help you with the code.',
+ '20000000-0000-4000-8000-000000000002', NULL, 'https://cdn.linguarena.app/audios/c2e3.mp3'),
+-- Capítulo 3
+('40000000-0000-4000-8000-000000000007', '30000000-0000-4000-8000-000000000003', 1, 'narracion',
+ 'At ten o''clock, everyone enters the meeting room. You are a little nervous.',
+ NULL, 'https://cdn.linguarena.app/escenas/reunion.png', NULL),
+('40000000-0000-4000-8000-000000000008', '30000000-0000-4000-8000-000000000003', 2, 'dialogo',
+ 'Maya: Please introduce yourself to the team.',
+ '20000000-0000-4000-8000-000000000001', NULL, 'https://cdn.linguarena.app/audios/c3e2.mp3'),
+('40000000-0000-4000-8000-000000000009', '30000000-0000-4000-8000-000000000003', 3, 'narracion',
+ 'The meeting goes well. Maya smiles and says: "Welcome to the team!"',
+ NULL, NULL, NULL)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO actividades (id, escena_id, tipo, enunciado, audio_url, opciones, respuesta_correcta, explicacion, pista, costo_pista, xp) VALUES
+-- Capítulo 1
+('50000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000002', 'vocabulario',
+ 'What does ''deadline'' mean?', NULL,
+ '[{"clave":"a","texto":"fecha límite"},{"clave":"b","texto":"reunión"},{"clave":"c","texto":"vacaciones"},{"clave":"d","texto":"sueldo"}]',
+ '"a"',
+ '''Deadline'' es la fecha o la hora máxima para entregar algo.',
+ 'Piensa en la palabra "plazo".', 5, 10),
+('50000000-0000-4000-8000-000000000002', '40000000-0000-4000-8000-000000000003', 'escritura',
+ 'Complete the sentence: "Nice to ___ you."', NULL,
+ NULL,
+ '"meet"',
+ '"Nice to meet you" es la forma estándar de saludar a alguien que conoces por primera vez.',
+ 'Es un verbo que empieza con "m".', 5, 10),
+-- Capítulo 2
+('50000000-0000-4000-8000-000000000003', '40000000-0000-4000-8000-000000000005', 'comprension',
+ 'When must you send the report to the team?', NULL,
+ '[{"clave":"a","texto":"Monday"},{"clave":"b","texto":"Wednesday"},{"clave":"c","texto":"Friday"},{"clave":"d","texto":"Sunday"}]',
+ '"b"',
+ 'Maya dice "by Wednesday": el reporte se envía a más tardar el miércoles.',
+ 'Fíjate en la última palabra de la frase de Maya.', 5, 10),
+('50000000-0000-4000-8000-000000000004', '40000000-0000-4000-8000-000000000006', 'escucha',
+ 'Listen to Leo. What does he offer?', 'https://cdn.linguarena.app/audios/c2e3.mp3',
+ '[{"clave":"a","texto":"Help with the code"},{"clave":"b","texto":"Coffee"},{"clave":"c","texto":"A new laptop"}]',
+ '"a"',
+ 'Leo dice "I can help you with the code": ofrece ayudarte con el código.',
+ 'La palabra clave es "help".', 5, 15),
+-- Capítulo 3
+('50000000-0000-4000-8000-000000000005', '40000000-0000-4000-8000-000000000008', 'comprension',
+ 'Put the words in order to introduce yourself.', NULL,
+ '[{"clave":"1","texto":"engineer"},{"clave":"2","texto":"I"},{"clave":"3","texto":"new"},{"clave":"4","texto":"am"},{"clave":"5","texto":"a"}]',
+ '["2","4","5","3","1"]',
+ 'El orden correcto es "I am a new engineer": sujeto, verbo, artículo, adjetivo y sustantivo.',
+ 'La oración empieza con "I".', 5, 15),
+('50000000-0000-4000-8000-000000000006', '40000000-0000-4000-8000-000000000009', 'vocabulario',
+ 'What does ''meeting'' mean?', NULL,
+ '[{"clave":"a","texto":"reunión"},{"clave":"b","texto":"sueldo"},{"clave":"c","texto":"plazo"}]',
+ '"a"',
+ '''Meeting'' es una reunión de varias personas para hablar de un tema.',
+ 'Es lo que hace el equipo en la sala a las diez.', 5, 10)
+ON CONFLICT DO NOTHING;
+
+-- Banco de preguntas de la prueba de nivel: 2 por nivel MCER
+INSERT INTO preguntas_nivel (id, nivel_mcer, tipo, enunciado, contexto, audio_url, opciones, respuesta_correcta) VALUES
+('60000000-0000-4000-8000-000000000001', 'A1', 'vocabulario', 'Choose the correct word: "She ___ a student."', NULL, NULL,
+ '[{"clave":"a","texto":"am"},{"clave":"b","texto":"is"},{"clave":"c","texto":"are"}]', '"b"'),
+('60000000-0000-4000-8000-000000000002', 'A1', 'vocabulario', 'What is the opposite of "big"?', NULL, NULL,
+ '[{"clave":"a","texto":"small"},{"clave":"b","texto":"tall"},{"clave":"c","texto":"new"}]', '"a"'),
+('60000000-0000-4000-8000-000000000003', 'A2', 'vocabulario', 'Choose the correct word: "Yesterday I ___ to the market."', NULL, NULL,
+ '[{"clave":"a","texto":"go"},{"clave":"b","texto":"went"},{"clave":"c","texto":"going"}]', '"b"'),
+('60000000-0000-4000-8000-000000000004', 'A2', 'vocabulario', 'What does "deadline" mean?', NULL, NULL,
+ '[{"clave":"a","texto":"fecha límite"},{"clave":"b","texto":"sueldo"},{"clave":"c","texto":"reunión"}]', '"a"'),
+('60000000-0000-4000-8000-000000000005', 'B1', 'vocabulario', 'Choose the correct option: "If it rains tomorrow, we ___ at home."', NULL, NULL,
+ '[{"clave":"a","texto":"stay"},{"clave":"b","texto":"will stay"},{"clave":"c","texto":"stayed"}]', '"b"'),
+('60000000-0000-4000-8000-000000000006', 'B1', 'comprension', 'How did Tom get to work today?',
+ 'Tom usually takes the bus to work, but today his car is fixed, so he drove.', NULL,
+ '[{"clave":"a","texto":"By bus"},{"clave":"b","texto":"By car"},{"clave":"c","texto":"On foot"}]', '"b"'),
+('60000000-0000-4000-8000-000000000007', 'B2', 'vocabulario', 'Choose the correct option: "She said she ___ the report by Friday."', NULL, NULL,
+ '[{"clave":"a","texto":"finishes"},{"clave":"b","texto":"will finish"},{"clave":"c","texto":"would finish"}]', '"c"'),
+('60000000-0000-4000-8000-000000000008', 'B2', 'vocabulario', 'Which word is closest in meaning to "reluctant"?', NULL, NULL,
+ '[{"clave":"a","texto":"unwilling"},{"clave":"b","texto":"eager"},{"clave":"c","texto":"careless"}]', '"a"'),
+('60000000-0000-4000-8000-000000000009', 'C1', 'vocabulario', 'Choose the correct option: "Had I known about the delay, I ___ earlier."', NULL, NULL,
+ '[{"clave":"a","texto":"would leave"},{"clave":"b","texto":"would have left"},{"clave":"c","texto":"left"}]', '"b"'),
+('60000000-0000-4000-8000-000000000010', 'C1', 'comprension', 'Which sentence is correct?', NULL, NULL,
+ '[{"clave":"a","texto":"Hardly had we arrived when it started raining."},{"clave":"b","texto":"Hardly we had arrived when it started raining."},{"clave":"c","texto":"Hardly we arrived when had it started raining."}]', '"a"'),
+('60000000-0000-4000-8000-000000000011', 'C2', 'vocabulario', 'Choose the best word: "The ruling was so ___ that no appeal was possible."', NULL, NULL,
+ '[{"clave":"a","texto":"unequivocal"},{"clave":"b","texto":"tentative"},{"clave":"c","texto":"negligible"}]', '"a"'),
+('60000000-0000-4000-8000-000000000012', 'C2', 'comprension', 'Which sentence uses the subjunctive correctly?', NULL, NULL,
+ '[{"clave":"a","texto":"I suggest that he be present."},{"clave":"b","texto":"I suggest that he is present."},{"clave":"c","texto":"I suggest that he will be present."}]', '"a"')
+ON CONFLICT DO NOTHING;
 
 -- =====================================================================
 -- progreso y gamificación
