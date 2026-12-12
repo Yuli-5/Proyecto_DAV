@@ -64,6 +64,53 @@ async function crearTokens(usuarioId: string, rol: Rol) {
 // Rutas
 // ---------------------------------------------------------------------
 
+// POST /auth/recuperar-contrasena: genera el enlace para restablecer la contraseña.
+router.post('/auth/recuperar-contrasena', async (req, res) => {
+  const { correo } = req.body ?? {};
+  if (!esTexto(correo) || !CORREO_VALIDO.test(correo))
+    throw new AppError(400, 'VALIDACION', 'El correo no es válido.');
+
+  const { rows } = await pool.query('SELECT id FROM usuarios WHERE correo = $1', [correo.toLowerCase()]);
+  const usuario = rows[0];
+
+  if (usuario) {
+    const token = crypto.randomBytes(32).toString('hex');
+    await pool.query(
+      `INSERT INTO tokens_recuperacion (usuario_id, token_hash, expira_en)
+       VALUES ($1, $2, NOW() + make_interval(mins => $3))`,
+      [usuario.id, hashToken(token), MINUTOS_RECUPERACION],
+    );
+    const enlace = `${process.env.APP_URL || 'http://localhost:5173'}/?restablecer=${token}`;
+    console.log(`Enlace para restablecer la contraseña de ${correo}: ${enlace}`);
+  }
+
+  res.status(202).end();
+});
+
+// POST /auth/restablecer-contrasena: cambia la contraseña con el token del enlace y cierra todas las sesiones
+router.post('/auth/restablecer-contrasena', async (req, res) => {
+  const { token, nuevaContrasena } = req.body ?? {};
+  if (!esTexto(token)) throw new AppError(400, 'VALIDACION', 'token es obligatorio.');
+  if (!esTexto(nuevaContrasena) || nuevaContrasena.length < 8)
+    throw new AppError(400, 'VALIDACION', 'La contraseña debe tener al menos 8 caracteres.');
+
+  const { rows } = await pool.query(
+    `UPDATE tokens_recuperacion SET usado_en = NOW()
+      WHERE token_hash = $1 AND usado_en IS NULL AND expira_en > NOW()
+      RETURNING usuario_id`,
+    [hashToken(token)],
+  );
+  if (!rows[0]) throw new AppError(401, 'TOKEN_INVALIDO', 'El enlace no es válido, ya se usó o venció.');
+
+  const usuarioId = rows[0].usuario_id;
+  await pool.query('UPDATE usuarios SET contrasena_hash = $1 WHERE id = $2', [
+    await bcrypt.hash(nuevaContrasena, 10),
+    usuarioId,
+  ]);
+  await pool.query('DELETE FROM sesiones WHERE usuario_id = $1', [usuarioId]);
+  res.status(204).end();
+});
+
 // POST /auth/registro: crea la cuenta (estudiante o docente) y devuelve { usuario, tokens }
 router.post('/auth/registro', async (req, res) => {
   const { nombre, correo, contrasena, rol = 'estudiante', institucion = null } = req.body ?? {};
