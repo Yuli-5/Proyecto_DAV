@@ -14,12 +14,18 @@ export async function crearUsuariosSemilla() {
   for (const u of USUARIOS_SEMILLA) {
     if (await existeCorreo(u.correo)) continue;
 
-    await crearUsuario({
-      nombre: u.nombre,
-      correo: u.correo,
-      contrasenaHash: await bcrypt.hash(u.contrasena, 10),
-      rol: u.rol,
-    });
-    console.log(`Usuario semilla creado: ${u.correo}`);
+    try {
+      await crearUsuario({
+        nombre: u.nombre,
+        correo: u.correo,
+        contrasenaHash: await bcrypt.hash(u.contrasena, 10),
+        rol: u.rol,
+      });
+      console.log(`Usuario semilla creado: ${u.correo}`);
+    } catch (error) {
+      // Con 2 réplicas en k8s, la otra pudo crearlo al mismo tiempo: no es un error
+      if ((error as { code?: string }).code === '23505') continue;
+      throw error;
+    }
   }
 }

@@ -131,6 +131,13 @@ spec:
               port: 3000
             initialDelaySeconds: 10
             periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          imagePullPolicy: Always
 ---
 apiVersion: v1
 kind: Service
