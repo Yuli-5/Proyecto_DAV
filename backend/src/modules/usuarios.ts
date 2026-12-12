@@ -8,6 +8,7 @@ import { AppError } from '../shared/errores.js';
 const router = Router();
 
 const CAMPOS_ESTUDIANTE = ['nivelMCER', 'xp', 'nivelJugador', 'monedas', 'rachaActual', 'mejorRacha', 'ultimoDiaActivo', 'escudos', 'capitulosCompletados', 'insigniasObtenidas'];
+
 const esTexto = (v: unknown): v is string => typeof v === 'string';
 
 // Perfil según el rol ("PerfilUsuario"): el estudiante trae XP, nivel, monedas y racha; el docente, su institución.
@@ -18,6 +19,9 @@ export async function obtenerPerfil(usuarioId: string) {
             e.nivel_mcer AS "nivelMCER", e.xp, e.nivel_jugador AS "nivelJugador", e.monedas,
             e.racha_actual AS "rachaActual", e.mejor_racha AS "mejorRacha",
             to_char(e.ultimo_dia_activo, 'YYYY-MM-DD') AS "ultimoDiaActivo", e.escudos,
+              (SELECT COUNT(*)::int FROM progreso_capitulo pc
+              WHERE pc.estudiante_id = u.id AND pc.completado_en IS NOT NULL) AS "capitulosCompletados",
+            (SELECT COUNT(*)::int FROM logros l WHERE l.estudiante_id = u.id) AS "insigniasObtenidas",
             d.institucion
        FROM usuarios u
        LEFT JOIN estudiantes e ON e.id = u.id

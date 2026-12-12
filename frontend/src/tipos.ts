@@ -19,7 +19,8 @@ export interface Perfil {
   mejorRacha?: number;
   ultimoDiaActivo?: string | null;
   escudos?: number;
-  // Solo docente
+  capitulosCompletados?: number;
+  insigniasObtenidas?: number;
   institucion?: string | null;
 }
 
