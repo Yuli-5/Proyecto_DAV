@@ -48,6 +48,14 @@ CREATE TABLE IF NOT EXISTS sesiones (
 
 CREATE INDEX IF NOT EXISTS idx_sesiones_usuario ON sesiones(usuario_id);
 
+CREATE TABLE IF NOT EXISTS tokens_recuperacion (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    usuario_id UUID NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    expira_en TIMESTAMP WITH TIME ZONE NOT NULL,
+    usado_en TIMESTAMP WITH TIME ZONE,
+    creado_en TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 -- =====================================================================
 -- capítulos (storylines, capitulos, escenas, actividades) y nivelación
 -- =====================================================================
