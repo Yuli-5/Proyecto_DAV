@@ -7,8 +7,7 @@ import { AppError } from '../shared/errores.js';
 
 const router = Router();
 
-const CAMPOS_ESTUDIANTE = ['nivelMCER', 'xp', 'nivelJugador', 'monedas', 'rachaActual', 'mejorRacha', 'ultimoDiaActivo', 'escudos'];
-
+const CAMPOS_ESTUDIANTE = ['nivelMCER', 'xp', 'nivelJugador', 'monedas', 'rachaActual', 'mejorRacha', 'ultimoDiaActivo', 'escudos', 'capitulosCompletados', 'insigniasObtenidas'];
 const esTexto = (v: unknown): v is string => typeof v === 'string';
 
 // Perfil según el rol ("PerfilUsuario"): el estudiante trae XP, nivel, monedas y racha; el docente, su institución.

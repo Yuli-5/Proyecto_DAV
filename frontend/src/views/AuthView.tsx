@@ -10,6 +10,7 @@ type Props = {
   modoInicial: Modo;
   alVolver: () => void;
   alEntrar: (usuario: Perfil, esRegistro: boolean) => void;
+  alOlvido: () => void;
 };
 
 const OPCIONES_ROL = [
@@ -17,7 +18,7 @@ const OPCIONES_ROL = [
   { valor: 'docente', texto: 'Docente: quiero crear grupos' },
 ];
 
-export default function AuthView({ modoInicial, alVolver, alEntrar }: Props) {
+export default function AuthView({ modoInicial, alVolver, alEntrar, alOlvido }: Props) {
   const [modo, setModo] = useState<Modo>(modoInicial);
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
@@ -111,8 +112,13 @@ export default function AuthView({ modoInicial, alVolver, alEntrar }: Props) {
             autoComplete={modo === 'login' ? 'current-password' : 'new-password'}
             placeholder={modo === 'registro' ? 'Mínimo 8 caracteres' : undefined}
             error={errorContrasena}
-            required
-          />
+            required/>
+          
+          {modo === 'login' && (
+            <button type="button" className="btn-enlace" onClick={alOlvido}>
+              ¿Olvidaste tu contraseña?
+            </button>
+          )}  
 
           {modo === 'registro' && (
             <>

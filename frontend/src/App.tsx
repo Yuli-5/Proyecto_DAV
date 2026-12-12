@@ -14,8 +14,10 @@ import CargaView from './views/CargaView';
 import DetalleGrupoView from './views/DetalleGrupoView';
 import ProgresoGrupoView from './views/ProgresoGrupoView';
 import ProgresoEstudianteView from './views/ProgresoEstudianteView';
+import RecuperarContrasenaView from './views/RecuperarContrasenaView';
+import RestablecerContrasenaView from './views/RestablecerContrasenaView';
 
-type PantallaSinSesion = 'inicio' | 'login' | 'registro';
+type PantallaSinSesion = 'inicio' | 'login' | 'registro' | 'recuperar' | 'restablecer';
 type Ubicacion = { vista: Vista; params: Params };
 
 // Vistas a las que se llega desde otra vista (no están en el menú)
@@ -54,18 +56,20 @@ function enSeccion(vista: Vista, item: Vista, rol: Rol) {
   if (vista === 'progresoGrupo' || vista === 'progresoEstudiante') return item === 'misGrupos';
   return false;
 }
+const tokenRestablecer = new URLSearchParams(window.location.search).get('restablecer');
 
 export default function App() {
   const [usuario, setUsuario] = useState<Perfil | null>(null);
   const [cargando, setCargando] = useState(() => Boolean(obtenerAccessToken()));
-  const [pantalla, setPantalla] = useState<PantallaSinSesion>('inicio');
-  // null = todavía no se eligió: se usa la vista inicial del rol
-  const [ubicacion, setUbicacion] = useState<Ubicacion | null>(null);
+  const [pantalla, setPantalla] = useState<PantallaSinSesion>(tokenRestablecer ? 'restablecer' : 'inicio');
 
+  const [ubicacion, setUbicacion] = useState<Ubicacion | null>(null);
+  
   const navegar: Navegar = useCallback((vista, params = {}) => {
     setUbicacion({ vista, params });
     window.scrollTo(0, 0);
   }, []);
+
 
   const terminarSesion = useCallback(() => {
     limpiarTokens();
@@ -107,11 +111,33 @@ export default function App() {
   if (cargando) return <p className="cargando">Cargando tu sesión...</p>;
 
   // Sin sesión: página de inicio, y desde ahí iniciar sesión o registrarse
-  if (!usuario) {
+    if (!usuario) {
     if (pantalla === 'inicio') {
       return <InicioView alIniciarSesion={() => setPantalla('login')} alRegistrarse={() => setPantalla('registro')} />;
     }
-    return <AuthView key={pantalla} modoInicial={pantalla} alVolver={() => setPantalla('inicio')} alEntrar={alEntrar} />;
+    if (pantalla === 'recuperar') {
+      return <RecuperarContrasenaView alVolver={() => setPantalla('login')} />;
+    }
+    if (pantalla === 'restablecer' && tokenRestablecer) {
+      return (
+        <RestablecerContrasenaView
+          token={tokenRestablecer}
+          alTerminar={() => {
+            window.history.replaceState(null, '', '/'); // quita el token de la URL
+            setPantalla('login');
+          }}
+        />
+      );
+    }
+    return (
+      <AuthView
+        key={pantalla}
+        modoInicial={pantalla === 'registro' ? 'registro' : 'login'}
+        alVolver={() => setPantalla('inicio')}
+        alOlvido={() => setPantalla('recuperar')}
+        alEntrar={alEntrar}
+      />
+    );
   }
 
   // Con sesión
