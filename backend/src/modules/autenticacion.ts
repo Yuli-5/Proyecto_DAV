@@ -13,6 +13,7 @@ const router = Router();
 const DURACION_ACCESS = 60 * 60; // 1 hora, en segundos
 const DIAS_REFRESH = 30;
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MINUTOS_RECUPERACION = 30;
 
 const esTexto = (v: unknown): v is string => typeof v === 'string';
 

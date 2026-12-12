@@ -1,0 +1,185 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: linguarena
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: linguarena-config
+  namespace: linguarena
+data:
+  PORT: "3000"
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_USER: postgres
+  DB_NAME: linguarena
+  APP_URL: "http://localhost:30173"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: linguarena-secret
+  namespace: linguarena
+type: Opaque
+stringData:
+  DB_PASSWORD: "1234"
+  JWT_SECRET: "cambia-esta-clave"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pgdata
+  namespace: linguarena
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: linguarena
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: linguarena-config
+                  key: DB_USER
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: linguarena-config
+                  key: DB_NAME
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: linguarena-secret
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: datos
+              mountPath: /var/lib/postgresql/data
+              subPath: pgdata
+            - name: init-sql
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: datos
+          persistentVolumeClaim:
+            claimName: pgdata
+        - name: init-sql
+          configMap:
+            name: init-sql
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: linguarena
+spec:
+  selector:
+    app: db
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: linguarena
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: hrivera2004/linguarena-backend:v2
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: linguarena-config
+            - secretRef:
+                name: linguarena-secret
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: linguarena
+spec:
+  type: NodePort
+  selector:
+    app: backend
+  ports:
+    - port: 3000
+      targetPort: 3000
+      nodePort: 30000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: linguarena
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: hrivera2004/linguarena-frontend:v2
+          ports:
+            - containerPort: 5173
+          env:
+            - name: API_TARGET
+              value: http://backend:3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: linguarena
+spec:
+  type: NodePort
+  selector:
+    app: frontend
+  ports:
+    - port: 5173
+      targetPort: 5173
+      nodePort: 30173

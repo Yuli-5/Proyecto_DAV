@@ -39,6 +39,8 @@ function Estadisticas({ usuario }: { usuario: Perfil }) {
     ['Monedas', usuario.monedas ?? 0],
     ['Racha actual', `${usuario.rachaActual ?? 0} días`],
     ['Mejor racha', `${usuario.mejorRacha ?? 0} días`],
+    ['Capítulos aprobados', usuario.capitulosCompletados ?? 0],
+    ['Insignias', usuario.insigniasObtenidas ?? 0]
   ];
   return (
     <Card titulo="Mis estadísticas">
