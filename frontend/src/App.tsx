@@ -16,12 +16,14 @@ import ProgresoGrupoView from './views/ProgresoGrupoView';
 import ProgresoEstudianteView from './views/ProgresoEstudianteView';
 import RecuperarContrasenaView from './views/RecuperarContrasenaView';
 import RestablecerContrasenaView from './views/RestablecerContrasenaView';
+import JugarCapituloView from './views/JugarCapituloView';
+import type { EstadoEstudiante } from './tiposJuego';
 
 type PantallaSinSesion = 'inicio' | 'login' | 'registro' | 'recuperar' | 'restablecer';
 type Ubicacion = { vista: Vista; params: Params };
 
 // Vistas a las que se llega desde otra vista (no están en el menú)
-const VISTAS_INTERNAS: Vista[] = ['storyline', 'detalleGrupo', 'progresoGrupo', 'progresoEstudiante'];
+const VISTAS_INTERNAS: Vista[] = ['storyline', 'detalleGrupo', 'progresoGrupo', 'progresoEstudiante', 'jugarCapitulo'];
 
 // Menú según el rol
 const MENU: Record<Rol, { vista: Vista; texto: string }[]> = {
@@ -164,6 +166,32 @@ export default function App() {
       ) : (
         <CatalogoView navegar={navegar} />
       );
+      break;
+    }
+    case 'jugarCapitulo': {
+      const estado: EstadoEstudiante = {
+        xp: usuario.xp ?? 0,
+        nivelJugador: usuario.nivelJugador ?? 1,
+        monedas: usuario.monedas ?? 0,
+        rachaActual: usuario.rachaActual ?? 0,
+        mejorRacha: usuario.mejorRacha ?? 0,
+        escudos: usuario.escudos ?? 0,
+      };
+      contenido =
+        usuario.rol === 'estudiante' && params.capituloId ? (
+          <JugarCapituloView
+            key={params.capituloId}
+            capituloId={params.capituloId}
+            estado={estado}
+            alCambiarEstado={(nuevo) => {
+              setUsuario((u) => (u ? { ...u, ...nuevo } : u));
+              api<Perfil>('/usuarios/me').then(setUsuario).catch(() => {});
+            }}
+            navegar={navegar}
+          />
+        ) : (
+          <CatalogoView navegar={navegar} />
+        );
       break;
     }
     case 'pruebaNivel':
