@@ -216,15 +216,7 @@ Todos los errores responden con el mismo formato:
 
 ## Funcionalidades de la entrega final
 
-### Recuperar contraseña
-
-1. En el login, el usuario toca **¿Olvidaste tu contraseña?** y escribe su correo.
-2. La API siempre responde que recibió la solicitud, exista o no la cuenta, para no revelar qué correos están registrados.
-3. Si la cuenta existe, el backend genera un enlace `APP_URL/?restablecer=<token>` y lo escribe en su consola (versión simple, sin envío de correo). El token es de un solo uso y vence en 30 minutos. En la base solo se guarda su hash.
-4. El enlace abre la pantalla para poner la contraseña nueva (mínimo 8 caracteres).
-5. Al cambiarla, el token queda usado y se cierran todas las sesiones abiertas del usuario.
-
-Para ver el enlace: `docker compose logs backend` (con Docker Compose) o `kubectl logs -l app=backend -n linguarena` (con Kubernetes).
+### TODO DESCRITO EN EL ARCHIVO `Manual Tecnico y de Usuario LinguArena`
 
 ---
 
