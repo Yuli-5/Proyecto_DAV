@@ -147,12 +147,12 @@ CREATE INDEX IF NOT EXISTS idx_pruebas_estudiante ON pruebas_nivel(estudiante_id
 INSERT INTO storylines (id, titulo, tema, nivel_mcer, descripcion, portada_url, publicada) VALUES
 ('10000000-0000-4000-8000-000000000001', 'Tu primer día como ingeniero', 'Ingeniería', 'A2',
  'Conoce a tu equipo, entiende tus primeras tareas y sobrevive a tu primera reunión en inglés.',
- 'https://cdn.linguarena.app/portadas/primer-dia.png', TRUE)
+ '/portadas/primer-dia.svg', TRUE)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO personajes (id, storyline_id, nombre, descripcion, avatar_url) VALUES
 ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'Maya',
- 'Tu mentora, ingeniera de software senior.', 'https://cdn.linguarena.app/avatares/maya.png'),
+ 'Tu mentora, ingeniera de software senior.', NULL),
 ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'Leo',
  'Compañero de equipo, siempre con prisa.', NULL)
 ON CONFLICT DO NOTHING;
@@ -167,30 +167,30 @@ INSERT INTO escenas (id, capitulo_id, orden, tipo, texto, personaje_id, imagen_u
 -- Capítulo 1
 ('40000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001', 1, 'narracion',
  'It is your first morning at the office. A woman waves at you from her desk.',
- NULL, 'https://cdn.linguarena.app/escenas/oficina.png', NULL),
+ NULL, NULL, NULL),
 ('40000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000001', 2, 'dialogo',
  'Maya: Hi! I''m Maya. Your first deadline is on Friday.',
- '20000000-0000-4000-8000-000000000001', NULL, 'https://cdn.linguarena.app/audios/c1e2.mp3'),
+ '20000000-0000-4000-8000-000000000001', NULL, '/audios/c1e2.mp3'),
 ('40000000-0000-4000-8000-000000000003', '30000000-0000-4000-8000-000000000001', 3, 'dialogo',
  'Leo: Hey! I''m Leo. Do you want some coffee before the meeting?',
- '20000000-0000-4000-8000-000000000002', NULL, 'https://cdn.linguarena.app/audios/c1e3.mp3'),
+ '20000000-0000-4000-8000-000000000002', NULL, '/audios/c1e3.mp3'),
 -- Capítulo 2
 ('40000000-0000-4000-8000-000000000004', '30000000-0000-4000-8000-000000000002', 1, 'narracion',
  'Maya gives you a laptop and a list of tasks for the week.',
- NULL, 'https://cdn.linguarena.app/escenas/laptop.png', NULL),
+ NULL, NULL, NULL),
 ('40000000-0000-4000-8000-000000000005', '30000000-0000-4000-8000-000000000002', 2, 'dialogo',
  'Maya: Please finish the report and send it to the team by Wednesday.',
- '20000000-0000-4000-8000-000000000001', NULL, 'https://cdn.linguarena.app/audios/c2e2.mp3'),
+ '20000000-0000-4000-8000-000000000001', NULL, '/audios/c2e2.mp3'),
 ('40000000-0000-4000-8000-000000000006', '30000000-0000-4000-8000-000000000002', 3, 'dialogo',
  'Leo: Don''t worry, I can help you with the code.',
- '20000000-0000-4000-8000-000000000002', NULL, 'https://cdn.linguarena.app/audios/c2e3.mp3'),
+ '20000000-0000-4000-8000-000000000002', NULL, '/audios/c2e3.mp3'),
 -- Capítulo 3
 ('40000000-0000-4000-8000-000000000007', '30000000-0000-4000-8000-000000000003', 1, 'narracion',
  'At ten o''clock, everyone enters the meeting room. You are a little nervous.',
- NULL, 'https://cdn.linguarena.app/escenas/reunion.png', NULL),
+ NULL, NULL, NULL),
 ('40000000-0000-4000-8000-000000000008', '30000000-0000-4000-8000-000000000003', 2, 'dialogo',
  'Maya: Please introduce yourself to the team.',
- '20000000-0000-4000-8000-000000000001', NULL, 'https://cdn.linguarena.app/audios/c3e2.mp3'),
+ '20000000-0000-4000-8000-000000000001', NULL, '/audios/c3e2.mp3'),
 ('40000000-0000-4000-8000-000000000009', '30000000-0000-4000-8000-000000000003', 3, 'narracion',
  'The meeting goes well. Maya smiles and says: "Welcome to the team!"',
  NULL, NULL, NULL)
@@ -218,7 +218,7 @@ INSERT INTO actividades (id, escena_id, tipo, enunciado, audio_url, opciones, re
  'Maya dice "by Wednesday": el reporte se envía a más tardar el miércoles.',
  'Fíjate en la última palabra de la frase de Maya.', 5, 10),
 ('50000000-0000-4000-8000-000000000004', '40000000-0000-4000-8000-000000000006', 'escucha',
- 'Listen to Leo. What does he offer?', 'https://cdn.linguarena.app/audios/c2e3.mp3',
+ 'Listen to Leo. What does he offer?', '/audios/c2e3.mp3',
  '[{"clave":"a","texto":"Help with the code"},{"clave":"b","texto":"Coffee"},{"clave":"c","texto":"A new laptop"}]',
  '"a"',
  'Leo dice "I can help you with the code": ofrece ayudarte con el código.',
@@ -236,6 +236,97 @@ INSERT INTO actividades (id, escena_id, tipo, enunciado, audio_url, opciones, re
  '"a"',
  '''Meeting'' es una reunión de varias personas para hablar de un tema.',
  'Es lo que hace el equipo en la sala a las diez.', 5, 10)
+ON CONFLICT DO NOTHING;
+
+-- Segunda y tercera storyline de la semilla (A1 y B1), para que la prueba de nivel siempre recomiende algo
+INSERT INTO storylines (id, titulo, tema, nivel_mcer, descripcion, portada_url, publicada) VALUES
+('10000000-0000-4000-8000-000000000002', 'Bienvenido a Londres', 'Viajes', 'A1',
+ 'Llega a un hotel, preséntate y pide tu primera comida en inglés.', '/portadas/londres.svg', TRUE),
+('10000000-0000-4000-8000-000000000003', 'Tu primera entrevista de trabajo', 'Trabajo', 'B1',
+ 'Prepárate para una entrevista, habla de tu experiencia y responde a una oferta.', '/portadas/entrevista.svg', TRUE)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO personajes (id, storyline_id, nombre, descripcion, avatar_url) VALUES
+('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000002', 'Emma', 'Recepcionista del hotel, muy amable.', NULL),
+('20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002', 'Tom', 'Camarero del restaurante de la esquina.', NULL),
+('20000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000003', 'Ms. Clark', 'Gerente de recursos humanos que te entrevista.', NULL)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO capitulos (id, storyline_id, numero, titulo, puntaje_minimo) VALUES
+('30000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002', 1, 'At the hotel', 60),
+('30000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000002', 2, 'Ordering food', 60),
+('30000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000003', 1, 'Before the interview', 60),
+('30000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000003', 2, 'The offer', 60)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO escenas (id, capitulo_id, orden, tipo, texto, personaje_id, imagen_url, audio_url) VALUES
+-- Londres, capítulo 1
+('40000000-0000-4000-8000-000000000010', '30000000-0000-4000-8000-000000000004', 1, 'narracion',
+ 'You arrive at a small hotel in London. A friendly woman is at the desk.', NULL, NULL, NULL),
+('40000000-0000-4000-8000-000000000011', '30000000-0000-4000-8000-000000000004', 2, 'dialogo',
+ 'Emma: Hello! Welcome to the hotel. What is your name?',
+ '20000000-0000-4000-8000-000000000003', NULL, '/audios/l1e2.mp3'),
+('40000000-0000-4000-8000-000000000012', '30000000-0000-4000-8000-000000000004', 3, 'dialogo',
+ 'Emma: Your room is number twelve. Breakfast is at eight.',
+ '20000000-0000-4000-8000-000000000003', NULL, NULL),
+-- Londres, capítulo 2
+('40000000-0000-4000-8000-000000000013', '30000000-0000-4000-8000-000000000005', 1, 'narracion',
+ 'It is lunch time. You go to a small restaurant near the hotel.', NULL, NULL, NULL),
+('40000000-0000-4000-8000-000000000014', '30000000-0000-4000-8000-000000000005', 2, 'dialogo',
+ 'Tom: Hi! Would you like some water or juice?',
+ '20000000-0000-4000-8000-000000000004', NULL, '/audios/l2e2.mp3'),
+('40000000-0000-4000-8000-000000000015', '30000000-0000-4000-8000-000000000005', 3, 'narracion',
+ 'You say: "Water, please." Tom smiles and goes to the kitchen.', NULL, NULL, NULL),
+-- Entrevista, capítulo 1
+('40000000-0000-4000-8000-000000000016', '30000000-0000-4000-8000-000000000006', 1, 'narracion',
+ 'You wait outside an office. Your interview is at three o''clock.', NULL, NULL, NULL),
+('40000000-0000-4000-8000-000000000017', '30000000-0000-4000-8000-000000000006', 2, 'dialogo',
+ 'Ms. Clark: Thank you for coming. Please tell me about your last job.',
+ '20000000-0000-4000-8000-000000000005', NULL, '/audios/e1e2.mp3'),
+('40000000-0000-4000-8000-000000000018', '30000000-0000-4000-8000-000000000006', 3, 'narracion',
+ 'You answer: "I have worked as a developer for two years, and I have learned a lot about teamwork."', NULL, NULL, NULL),
+-- Entrevista, capítulo 2
+('40000000-0000-4000-8000-000000000019', '30000000-0000-4000-8000-000000000007', 1, 'narracion',
+ 'A week later, you receive an email from the company.', NULL, NULL, NULL),
+('40000000-0000-4000-8000-000000000020', '30000000-0000-4000-8000-000000000007', 2, 'dialogo',
+ 'Ms. Clark: We would like to offer you the job. Can you start next Monday?',
+ '20000000-0000-4000-8000-000000000005', NULL, '/audios/e2e2.mp3'),
+('40000000-0000-4000-8000-000000000021', '30000000-0000-4000-8000-000000000007', 3, 'narracion',
+ 'You smile and write your answer.', NULL, NULL, NULL)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO actividades (id, escena_id, tipo, enunciado, audio_url, opciones, respuesta_correcta, explicacion, pista, costo_pista, xp) VALUES
+('50000000-0000-4000-8000-000000000007', '40000000-0000-4000-8000-000000000011', 'vocabulario',
+ 'What does ''welcome'' mean?', NULL,
+ '[{"clave":"a","texto":"bienvenido"},{"clave":"b","texto":"adiós"},{"clave":"c","texto":"gracias"}]', '"a"',
+ '''Welcome'' se usa para recibir a alguien con amabilidad.', 'Es lo que te dicen al llegar a un lugar.', 5, 10),
+('50000000-0000-4000-8000-000000000008', '40000000-0000-4000-8000-000000000012', 'comprension',
+ 'What time is breakfast?', NULL,
+ '[{"clave":"a","texto":"At seven"},{"clave":"b","texto":"At eight"},{"clave":"c","texto":"At nine"}]', '"b"',
+ 'Emma dice "Breakfast is at eight": el desayuno es a las ocho.', 'Fíjate en el número que dice Emma después de "at".', 5, 10),
+('50000000-0000-4000-8000-000000000009', '40000000-0000-4000-8000-000000000014', 'escucha',
+ 'Listen to Tom. What does he offer?', '/audios/l2e2.mp3',
+ '[{"clave":"a","texto":"Water or juice"},{"clave":"b","texto":"Coffee or tea"},{"clave":"c","texto":"Pizza or salad"}]', '"a"',
+ 'Tom pregunta "water or juice": ofrece agua o jugo.', 'Son dos bebidas.', 5, 15),
+('50000000-0000-4000-8000-000000000010', '40000000-0000-4000-8000-000000000015', 'escritura',
+ 'Complete the sentence: "Water, ___."', NULL, NULL, '"please"',
+ '"Please" (por favor) se usa para pedir las cosas con cortesía.', 'Es la palabra mágica para pedir algo.', 5, 10),
+('50000000-0000-4000-8000-000000000011', '40000000-0000-4000-8000-000000000017', 'comprension',
+ 'What does Ms. Clark ask about?', NULL,
+ '[{"clave":"a","texto":"Your last job"},{"clave":"b","texto":"Your family"},{"clave":"c","texto":"Your hobbies"}]', '"a"',
+ 'Ms. Clark dice "tell me about your last job": pregunta por tu último trabajo.', 'Busca la palabra "job".', 5, 10),
+('50000000-0000-4000-8000-000000000012', '40000000-0000-4000-8000-000000000018', 'escritura',
+ 'Complete the sentence: "I have worked here ___ two years."', NULL, NULL, '"for"',
+ 'Con una duración (two years) se usa "for": "for two years".', 'Se usa para periodos de tiempo, no para fechas.', 5, 10),
+('50000000-0000-4000-8000-000000000013', '40000000-0000-4000-8000-000000000020', 'vocabulario',
+ 'Which word is closest in meaning to ''offer'' in this sentence?', NULL,
+ '[{"clave":"a","texto":"propose"},{"clave":"b","texto":"refuse"},{"clave":"c","texto":"forget"}]', '"a"',
+ 'To offer a job es proponer o ofrecer un puesto de trabajo.', 'Piensa en "ofrecer".', 5, 10),
+('50000000-0000-4000-8000-000000000014', '40000000-0000-4000-8000-000000000021', 'comprension',
+ 'Put the words in order to answer Ms. Clark.', NULL,
+ '[{"clave":"1","texto":"start"},{"clave":"2","texto":"I"},{"clave":"3","texto":"Monday"},{"clave":"4","texto":"on"},{"clave":"5","texto":"can"}]',
+ '["2","5","1","4","3"]',
+ 'El orden correcto es "I can start on Monday".', 'La oración empieza con "I".', 5, 15)
 ON CONFLICT DO NOTHING;
 
 -- Banco de preguntas de la prueba de nivel: 2 por nivel MCER
