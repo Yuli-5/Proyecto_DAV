@@ -11,17 +11,6 @@ function validarRespuesta(respuesta: unknown): service.Respuesta {
     { campo: 'respuesta', mensaje: 'Es obligatorio: un texto (máx. 500) o una lista de textos.' },
   ]);
 }
-
-// GET /storylines/{storylineId} (temporal hasta que Integrante 2 lo tenga)
-export async function obtenerStoryline(req: Request, res: Response) {
-  res.json(await service.storylineConEstados(req.usuario!.sub, String(req.params.storylineId)));
-}
-
-// GET /capitulos/{capituloId} (temporal hasta que Integrante 2 lo tenga)
-export async function obtenerCapitulo(req: Request, res: Response) {
-  res.json(await service.capituloParaJugar(req.usuario!.sub, String(req.params.capituloId)));
-}
-
 // POST /capitulos/{capituloId}/inicio
 export async function iniciarCapitulo(req: Request, res: Response) {
   const { creado, progreso } = await service.iniciar(req.usuario!.sub, String(req.params.capituloId));

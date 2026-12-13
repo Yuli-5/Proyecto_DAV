@@ -146,44 +146,6 @@ export function corregir(actividad: Pick<ActividadContenido, 'opciones' | 'respu
 
 export const estrellasDe = (puntaje: number) => (puntaje >= 90 ? 3 : puntaje >= 75 ? 2 : 1);
 
-
-// GET /capitulos/{capituloId} (temporal, es de Integrante 2): "CapituloJuego" sin respuestas
-export async function capituloParaJugar(estudianteId: string, capituloId: string) {
-  const capitulo = await leerCapitulo(capituloId);
-  if (!capitulo) throw new AppError(404, 'NO_ENCONTRADO', 'El capítulo no existe.');
-  const { estado, fila } = await estadoCapitulo(estudianteId, capitulo);
-  if (estado === 'bloqueado') throw BLOQUEADO();
-
-  return {
-    id: capitulo.id,
-    storylineId: capitulo.storylineId,
-    numero: capitulo.numero,
-    titulo: capitulo.titulo,
-    puntajeMinimo: capitulo.puntajeMinimo,
-    escenas: capitulo.escenas.map(({ actividades, ...escena }) => ({
-      ...escena,
-      actividades: actividades.map(({ respuestaCorrecta, explicacion: _e, pista: _p, ...a }) => ({
-        ...a,
-        modo: modoDe({ opciones: a.opciones, respuestaCorrecta }),
-      })),
-    })),
-    progreso: aProgreso(estudianteId, capitulo.id, estado, fila),
-  };
-}
-
-// GET /storylines/{storylineId}: "Storyline" con el estado de cada capítulo
-export async function storylineConEstados(estudianteId: string, storylineId: string) {
-  const storyline = esUuid(storylineId) ? await repo.leerStoryline(storylineId) : null;
-  if (!storyline) throw new AppError(404, 'NO_ENCONTRADO', 'La storyline no existe.');
-  const [personajes, capitulos] = await Promise.all([repo.leerPersonajes(storylineId), repo.leerCapitulosDeStoryline(storylineId)]);
-  const conEstado = [];
-  for (const c of capitulos) {
-    const { estado, fila } = await estadoCapitulo(estudianteId, c);
-    conEstado.push({ id: c.id, numero: c.numero, titulo: c.titulo, puntajeMinimo: c.puntajeMinimo, estado, estrellas: fila?.estrellas ?? null });
-  }
-  return { ...storyline, personajes, capitulos: conEstado };
-}
-
 // POST /capitulos/{capituloId}/inicio: 201 si empieza (o repite), 200 si ya estaba en curso
 export async function iniciar(estudianteId: string, capituloId: string) {
   const capitulo = await leerCapitulo(capituloId);

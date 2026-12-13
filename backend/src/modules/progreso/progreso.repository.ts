@@ -48,36 +48,6 @@ export async function capituloPorNumero(storylineId: string, numero: number) {
   return (rows[0]?.id ?? null) as string | null;
 }
 
-// Para el GET /storylines/{storylineId} temporal
-export async function leerStoryline(storylineId: string) {
-  const { rows } = await pool.query(
-    `SELECT id, titulo, tema, nivel_mcer AS "nivelMCER", descripcion, portada_url AS "portadaUrl", publicada,
-            (SELECT COUNT(*)::int FROM capitulos c WHERE c.storyline_id = s.id) AS "totalCapitulos"
-       FROM storylines s WHERE id = $1 AND publicada = TRUE`,
-    [storylineId],
-  );
-  return (rows[0] ?? null) as Fila | null;
-}
-
-export async function leerPersonajes(storylineId: string) {
-  const { rows } = await pool.query(
-    'SELECT id, nombre, descripcion, avatar_url AS "avatarUrl" FROM personajes WHERE storyline_id = $1 ORDER BY nombre',
-    [storylineId],
-  );
-  return rows;
-}
-
-export async function leerCapitulosDeStoryline(storylineId: string) {
-  const { rows } = await pool.query(
-    `SELECT id, storyline_id AS "storylineId", numero, titulo, puntaje_minimo AS "puntajeMinimo"
-       FROM capitulos WHERE storyline_id = $1 ORDER BY numero`,
-    [storylineId],
-  );
-  return rows as { id: string; storylineId: string; numero: number; titulo: string; puntajeMinimo: number }[];
-}
-
-
-
 export type FilaProgreso = {
   estudiante_id: string;
   capitulo_id: string;
