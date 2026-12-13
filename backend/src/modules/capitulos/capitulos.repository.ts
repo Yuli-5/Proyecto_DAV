@@ -38,12 +38,6 @@ export async function contarStorylinesPublicadas(nivelMCER: string | null, tema:
   return rows[0].total as number;
 }
 
-// TEMPORAL: cuando I1 tenga usuarios.obtenerBasico(usuarioId), cambiar esto por esa función
-export async function nivelDelEstudiante(usuarioId: string) {
-  const { rows } = await pool.query('SELECT nivel_mcer FROM estudiantes WHERE id = $1', [usuarioId]);
-  return (rows[0]?.nivel_mcer ?? null) as string | null;
-}
-
 // ---------------------------------------------------------------------
 // Lectura de una storyline y de un capítulo
 // ---------------------------------------------------------------------
@@ -101,7 +95,8 @@ export async function escenasConActividades(capituloId: string) {
             COALESCE((
               SELECT json_agg(json_build_object(
                        'id', a.id, 'tipo', a.tipo, 'enunciado', a.enunciado, 'opciones', a.opciones,
-                       'audioUrl', a.audio_url, 'costoPista', a.costo_pista, 'xp', a.xp
+                       'audioUrl', a.audio_url, 'costoPista', a.costo_pista, 'xp', a.xp,
+                       'ordenada', jsonb_typeof(a.respuesta_correcta) = 'array'
                      ) ORDER BY a.orden, a.id)
                 FROM actividades a WHERE a.escena_id = e.id
             ), '[]'::json) AS actividades

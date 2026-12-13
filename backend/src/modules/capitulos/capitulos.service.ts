@@ -1,15 +1,20 @@
 // Service de capitulos: reglas de negocio (RN-01, RN-02, RN-06, RN-09)
 import { AppError } from '../../shared/errores.js';
+import { obtenerPerfil } from '../usuarios.js';
+import { aProgreso, estadoCapitulo, modoDe } from '../progreso/progreso.service.js';
 import * as repo from './capitulos.repository.js';
 
 export type { StorylineNueva } from './capitulos.repository.js';
 export type ConsultaCatalogo = { nivelMCER: string | null; tema: string | null; pagina: number; limite: number };
-type EstadoCapitulo = 'bloqueado' | 'disponible' | 'en_curso' | 'completado';
-type ProgresoBasico = { estado: EstadoCapitulo; estrellas: number | null };
+
+// Nivel MCER del estudiante (null si todavía no hizo la prueba de nivel)
+async function nivelDelEstudiante(usuarioId: string) {
+  return ((await obtenerPerfil(usuarioId)).nivelMCER ?? null) as string | null;
+}
 
 // GET /storylines: catálogo con "recomendada" según el nivel del estudiante (RN-06)
 export async function listarStorylines(usuarioId: string, c: ConsultaCatalogo) {
-  const nivelEstudiante = await repo.nivelDelEstudiante(usuarioId);
+  const nivelEstudiante = await nivelDelEstudiante(usuarioId);
   const [datos, total] = await Promise.all([
     repo.listarStorylinesPublicadas({
       nivelMCER: c.nivelMCER,
@@ -31,23 +36,15 @@ export async function storylinesRecomendadas(nivelMCER: string) {
   return repo.listarStorylinesPublicadas({ nivelMCER, tema: null, nivelEstudiante: nivelMCER, limite: 100, desplazamiento: 0 });
 }
 
-// TEMPORAL: cuando I3 tenga progreso.progresoDe(estudianteIds, capituloIds), cambiar esto por esa función.
-// Devuelve el progreso por id de capítulo; sin datos, todos quedan sin progreso.
-async function progresoDe(_estudianteId: string, _capituloIds: string[]) {
-  return new Map<string, ProgresoBasico>();
-}
-
-// Estado de cada capítulo para el estudiante. RN-02: el capítulo 1 siempre está disponible;
-// los demás se desbloquean al completar el anterior (RN-01).
-async function estadosDe(estudianteId: string, capituloIds: string[]) {
-  const progreso = await progresoDe(estudianteId, capituloIds);
-  let anteriorCompletado = true;
-  return capituloIds.map((id) => {
-    const p = progreso.get(id);
-    const estado: EstadoCapitulo = p?.estado ?? (anteriorCompletado ? 'disponible' : 'bloqueado');
-    anteriorCompletado = estado === 'completado';
-    return { id, estado, estrellas: p?.estrellas ?? null };
-  });
+// Estado de cada capítulo para el estudiante, según su progreso guardado (módulo progreso, Integrante 3).
+// RN-02: el capítulo 1 siempre está disponible; los demás se desbloquean al completar el anterior (RN-01).
+async function estadosDe(estudianteId: string, storylineId: string, capitulos: { id: string; numero: number }[]) {
+  const estados = [];
+  for (const c of capitulos) {
+    const { estado, fila } = await estadoCapitulo(estudianteId, { id: c.id, numero: c.numero, storylineId });
+    estados.push({ id: c.id, estado, estrellas: (fila?.estrellas ?? null) as number | null, fila });
+  }
+  return estados;
 }
 
 // GET /storylines/{id}: la storyline con el estado del estudiante en cada capítulo
@@ -58,8 +55,8 @@ export async function obtenerStoryline(usuarioId: string, rol: string, storyline
   // Docentes y administradores solo consultan: no tienen estado por capítulo
   if (rol !== 'estudiante') return storyline;
 
-  const estados = await estadosDe(usuarioId, storyline.capitulos.map((c: { id: string }) => c.id));
-  const nivelEstudiante = await repo.nivelDelEstudiante(usuarioId);
+  const estados = await estadosDe(usuarioId, storylineId, storyline.capitulos);
+  const nivelEstudiante = await nivelDelEstudiante(usuarioId);
   const capitulos = storyline.capitulos.map((c: { id: string }, i: number) => ({
     ...c,
     estado: estados[i].estado,
@@ -77,27 +74,16 @@ export async function obtenerCapitulo(usuarioId: string, rol: string, capituloId
     throw new AppError(403, 'ROL_NO_PERMITIDO', 'Solo los estudiantes pueden jugar capítulos.');
 
   // RN-01: un capítulo bloqueado no se puede abrir
-  const ids = await repo.idsCapitulosDeStoryline(capitulo.storylineId);
-  const estados = await estadosDe(usuarioId, ids);
-  const estado = estados[ids.indexOf(capituloId)].estado;
+  const { estado, fila } = await estadoCapitulo(usuarioId, capitulo);
   if (estado === 'bloqueado')
     throw new AppError(403, 'CAPITULO_BLOQUEADO', 'Aprueba el capítulo anterior para desbloquear este.');
 
-  const escenas = await repo.escenasConActividades(capituloId);
-  return {
-    ...capitulo,
-    escenas,
-    // TEMPORAL: la escena, el puntaje y las estrellas reales vendrán del progreso de I3
-    progreso: {
-      estudianteId: usuarioId,
-      capituloId,
-      estado,
-      escenaActual: null,
-      puntaje: null,
-      estrellas: null,
-      completadoEn: null,
-    },
-  };
+  // "modo" le dice a la web cómo mostrar cada actividad (opción única, texto libre, ordenar o emparejar)
+  const escenas = (await repo.escenasConActividades(capituloId)).map((e: { actividades: Record<string, any>[] }) => ({
+    ...e,
+    actividades: e.actividades.map(({ ordenada, ...a }) => ({ ...a, modo: modoDe({ opciones: a.opciones, respuestaCorrecta: ordenada ? [] : '' }) })),
+  }));
+  return { ...capitulo, escenas, progreso: aProgreso(usuarioId, capituloId, estado, fila) };
 }
 
 // La usa grupos (I4) para validar asignaciones y mostrar el título.
