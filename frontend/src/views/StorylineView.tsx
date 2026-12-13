@@ -18,6 +18,7 @@ const TEXTO_ESTADO = {
 export default function StorylineView({ navegar, storylineId }: Props) {
   const [storyline, setStoryline] = useState<StorylineDetalle | null>(null);
   const [error, setError] = useState<{ texto: string; noExiste: boolean } | null>(null);
+  const [intento, setIntento] = useState(0);
 
   useEffect(() => {
     let vigente = true;
@@ -36,7 +37,7 @@ export default function StorylineView({ navegar, storylineId }: Props) {
     return () => {
       vigente = false;
     };
-  }, [storylineId]);
+  }, [storylineId, intento]);
 
   const volver = (
     <Button variante="secundario" className="volver" onClick={() => navegar('catalogo')}>
@@ -49,6 +50,11 @@ export default function StorylineView({ navegar, storylineId }: Props) {
       <div className="vista">
         {volver}
         <Alert tipo="error">{error.noExiste ? 'Esta historia no existe o todavía no está publicada.' : error.texto}</Alert>
+        {!error.noExiste && (
+          <Button variante="secundario" onClick={() => setIntento(intento + 1)} style={{ alignSelf: 'flex-start' }}>
+            Reintentar
+          </Button>
+        )}
       </div>
     );
   }
@@ -86,9 +92,7 @@ export default function StorylineView({ navegar, storylineId }: Props) {
           <div className="personajes">
             {storyline.personajes.map((p) => (
               <div key={p.nombre} className="personaje">
-                <div className="avatar" aria-hidden="true">
-                  {p.avatarUrl ? <img src={p.avatarUrl} alt="" /> : p.nombre.charAt(0)}
-                </div>
+                <AvatarPersonaje nombre={p.nombre} url={p.avatarUrl} />
                 <div>
                   <p style={{ fontWeight: 800 }}>{p.nombre}</p>
                   {p.descripcion && <p className="texto-suave">{p.descripcion}</p>}
@@ -101,12 +105,23 @@ export default function StorylineView({ navegar, storylineId }: Props) {
 
       <section aria-labelledby="titulo-capitulos">
         <h2 id="titulo-capitulos">Capítulos</h2>
+        {storyline.capitulos.length === 0 && <p className="texto-suave">Esta historia todavía no tiene capítulos.</p>}
         <ol className="lista-capitulos">
           {storyline.capitulos.map((c) => (
             <FilaCapitulo key={c.id} capitulo={c} alJugar={() => navegar('jugarCapitulo', { capituloId: c.id, storylineId })} />
           ))}
         </ol>
       </section>
+    </div>
+  );
+}
+
+// Si la imagen no carga (o no hay), se muestra la inicial del personaje
+function AvatarPersonaje({ nombre, url }: { nombre: string; url?: string | null }) {
+  const [fallo, setFallo] = useState(false);
+  return (
+    <div className="avatar" aria-hidden="true">
+      {url && !fallo ? <img src={url} alt="" onError={() => setFallo(true)} /> : nombre.charAt(0)}
     </div>
   );
 }

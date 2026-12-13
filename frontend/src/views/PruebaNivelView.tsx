@@ -18,12 +18,25 @@ export default function PruebaNivelView({ navegar }: Props) {
   const [actual, setActual] = useState(0);
   const [respuestas, setRespuestas] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
+  const [yaEnviada, setYaEnviada] = useState(false);
   const titulo = useRef<HTMLHeadingElement>(null);
+  const [nivelActual, setNivelActual] = useState<string | null>(null);
+
+  // Si el estudiante ya hizo la prueba antes, se le recuerda su nivel (no es necesario para jugar: si falla, se ignora)
+  useEffect(() => {
+    api<{ nivelMCER?: string | null }>('/usuarios/me')
+      .then((u) => setNivelActual(u.nivelMCER ?? null))
+      .catch(() => undefined);
+  }, []);
 
   // Crea la prueba, o recupera la que ya estaba en curso
   function cargar() {
     setError(null);
     setPrueba(null);
+    setResultado(null);
+    setEmpezada(false);
+    setActual(0);
+    setRespuestas({});
     api<PruebaNivel>('/pruebas-nivel', { method: 'POST' })
       .then(setPrueba)
       .catch((err) => setError(mensajeDe(err)));
@@ -43,10 +56,13 @@ export default function PruebaNivelView({ navegar }: Props) {
     if (lista.length === 0) return setError('Responde al menos una pregunta para calcular tu nivel.');
 
     setError(null);
+    setYaEnviada(false);
     setEnviando(true);
     try {
       setResultado(await api<PruebaNivel>(`/pruebas-nivel/${prueba.id}/respuestas`, { method: 'POST', body: { respuestas: lista } }));
     } catch (err) {
+      // 409: esa prueba ya se había enviado (p. ej. en otra pestaña)
+      setYaEnviada(err instanceof ApiError && err.status === 409);
       setError(mensajeDe(err));
     } finally {
       setEnviando(false);
@@ -77,9 +93,12 @@ export default function PruebaNivelView({ navegar }: Props) {
           )}
         </section>
 
-        <Button onClick={() => navegar('catalogo')} style={{ alignSelf: 'flex-start' }}>
-          Ver todo el catálogo
-        </Button>
+        <div className="acciones-fila">
+          <Button onClick={() => navegar('catalogo')}>Ver todo el catálogo</Button>
+          <Button variante="secundario" onClick={cargar}>
+            Repetir la prueba
+          </Button>
+        </div>
       </div>
     );
   }
@@ -100,6 +119,20 @@ export default function PruebaNivelView({ navegar }: Props) {
 
   const preguntas = prueba.preguntas ?? [];
 
+  if (preguntas.length === 0) {
+    return (
+      <div className="vista prueba">
+        <div className="vista-encabezado">
+          <h1>Prueba de nivel</h1>
+        </div>
+        <Alert tipo="info">La prueba de nivel todavía no tiene preguntas. Mientras tanto puedes explorar el catálogo.</Alert>
+        <Button onClick={() => navegar('catalogo')} style={{ alignSelf: 'flex-start' }}>
+          Ir al catálogo
+        </Button>
+      </div>
+    );
+  }
+
   // ---- Pantalla de inicio ----
   if (!empezada) {
     return (
@@ -107,6 +140,7 @@ export default function PruebaNivelView({ navegar }: Props) {
         <div className="vista-encabezado">
           <h1>Prueba de nivel</h1>
           <p className="texto-suave">Responde {preguntas.length} preguntas y te recomendamos historias para tu nivel.</p>
+          {nivelActual && <p style={{ fontWeight: 700 }}>Tu nivel actual es {nivelActual}. Puedes repetir la prueba cuando quieras.</p>}
         </div>
         <Card>
           <p style={{ marginTop: 0 }}>Puedes volver a una pregunta anterior y cambiar tu respuesta. Las preguntas que dejes en blanco cuentan como incorrectas.</p>
@@ -145,6 +179,11 @@ export default function PruebaNivelView({ navegar }: Props) {
       </Card>
 
       {error && <Alert tipo="error">{error}</Alert>}
+      {yaEnviada && (
+        <Button variante="secundario" onClick={cargar} style={{ alignSelf: 'flex-start' }}>
+          Empezar una prueba nueva
+        </Button>
+      )}
       {esUltima && sinResponder > 0 && (
         <Alert tipo="info">
           Te {sinResponder === 1 ? 'falta 1 pregunta' : `faltan ${sinResponder} preguntas`} por responder. Si las dejas en blanco, cuentan como incorrectas.
