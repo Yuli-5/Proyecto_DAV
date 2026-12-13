@@ -18,6 +18,7 @@ export default function CatalogoView({ navegar }: Props) {
   const [lista, setLista] = useState<ListaStorylines | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(true);
+  const [intento, setIntento] = useState(0); // sube al pulsar "Reintentar"
   // Los temas se van juntando de lo que llega, para que el filtro no pierda opciones al filtrar
   const [temas, setTemas] = useState<string[]>([]);
 
@@ -33,6 +34,7 @@ export default function CatalogoView({ navegar }: Props) {
     api<ListaStorylines>(`/storylines?${consulta}`)
       .then((r) => {
         if (!vigente) return;
+        if (r.datos.length === 0 && pagina > 1 && r.paginacion.totalPaginas > 0) return setPagina(r.paginacion.totalPaginas);
         setLista(r);
         setTemas((previos) => [...new Set([...previos, ...r.datos.map((s) => s.tema)])].sort());
       })
@@ -43,7 +45,7 @@ export default function CatalogoView({ navegar }: Props) {
     return () => {
       vigente = false;
     };
-  }, [nivel, tema, pagina]);
+  }, [nivel, tema, pagina, intento]);
 
   const cambiarFiltro = (poner: (v: string) => void) => (valor: string) => {
     poner(valor);
@@ -84,7 +86,14 @@ export default function CatalogoView({ navegar }: Props) {
         )}
       </div>
 
-      {error && <Alert tipo="error">{error}</Alert>}
+      {error && (
+        <div className="estado-error">
+          <Alert tipo="error">{error}</Alert>
+          <Button variante="secundario" onClick={() => setIntento(intento + 1)}>
+            Reintentar
+          </Button>
+        </div>
+      )}
 
       {cargando && !lista && <p className="cargando">Cargando historias...</p>}
 
@@ -92,8 +101,20 @@ export default function CatalogoView({ navegar }: Props) {
         <div aria-busy={cargando} style={{ opacity: cargando ? 0.6 : 1 }}>
           {lista.datos.length === 0 ? (
             <div className="vacio">
-              <h2>No hay historias con estos filtros</h2>
-              <p className="texto-suave">Prueba con otro nivel o tema.</p>
+              {hayFiltros ? (
+                <>
+                  <h2>No hay historias con estos filtros</h2>
+                  <p className="texto-suave">Prueba con otro nivel o tema.</p>
+                  <Button variante="secundario" onClick={limpiar}>
+                    Quitar filtros
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <h2>Todavía no hay historias publicadas</h2>
+                  <p className="texto-suave">Vuelve más tarde: el administrador está preparando contenido nuevo.</p>
+                </>
+              )}
             </div>
           ) : (
             <div className="rejilla-storylines">

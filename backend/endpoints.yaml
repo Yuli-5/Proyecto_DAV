@@ -1882,6 +1882,14 @@ components:
               texto:
                 type: string
                 example: manzana
+        modo:
+          type: string
+          enum:
+          - opcion_unica
+          - texto_libre
+          - ordenar
+          - emparejar
+          description: Cómo se responde la actividad. Lo calcula el servidor según las opciones y la forma de la respuesta.
         audioUrl:
           type: string
           format: uri

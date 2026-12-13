@@ -102,3 +102,12 @@
 @media (prefers-reduced-motion: reduce) {
   .progreso-barra > span { transition: none; }
 }
+
+/* Carga de contenido: lista de problemas del JSON */
+.lista-problemas { margin: 0.5rem 0 0; padding-left: 1.25rem; font-weight: 500; }
+.lista-problemas li { margin-bottom: 0.25rem; overflow-wrap: anywhere; }
+.lista-problemas code { font-weight: 700; background: rgba(0, 0, 0, 0.06); padding: 0 0.3rem; border-radius: 4px; }
+.lista-cap-carga { margin: 0; padding-left: 1.25rem; }
+
+/* Reintentar y avisos */
+.estado-error { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }
