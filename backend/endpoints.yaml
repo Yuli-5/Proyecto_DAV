@@ -20,7 +20,11 @@ tags:
 - name: Cuenta
   description: Registro, inicio de sesión, perfil y notificaciones.
 - name: Capitulos
-  description: Actividades, pistas, recompensas, insignias, progreso y cierre de capitulos.
+  description: Escenas y actividades de un capítulo, listas para jugar.
+- name: Progreso
+  description: Iniciar o retomar un capítulo, responder actividades (solo cuenta el primer intento) y finalizar el capítulo.
+- name: Gamificación
+  description: Pistas con costo en monedas, catálogo de insignias e insignias obtenidas.
 - name: Nivelación
   description: Prueba de nivel inicial A1–C2.
 - name: Storylines
@@ -328,10 +332,28 @@ paths:
                 $ref: '#/components/schemas/Notificacion'
         '404':
           $ref: '#/components/responses/NoEncontrado'
+  /insignias: # Get todas las insignias
+    get:
+      tags:
+      - Gamificación
+      summary: Catálogo de insignias
+      description: Lista todas las insignias que existen, obtenidas o no. Sirve para mostrar en gris las que faltan.
+      operationId: listarInsignias
+      responses:
+        '200':
+          description: Todas las insignias.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Insignia'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
   /usuarios/me/insignias:
     get:
       tags:
-      - Capitulos
+      - Gamificación
       summary: Ver mis insignias
       description: Lista las insignias que obtuvo el usuario, de la más reciente a la más antigua.
       operationId: listarMisInsignias
@@ -375,7 +397,7 @@ paths:
   /capitulos/{capituloId}/inicio:
     post:
       tags:
-      - Capitulos
+      - Progreso
       summary: Empezar o retomar un capítulo
       description: 'Si el capítulo está disponible o completado y se quiere repetir, lo pasa al estado
 
@@ -407,7 +429,7 @@ paths:
   /capitulos/{capituloId}/finalizacion:
     post:
       tags:
-      - Capitulos
+      - Progreso
       summary: Da por finalizado el capitulo (puntaje, estrellas, recompensas y desbloquea el siguiente
         capitulo)
       description: Calcula el puntaje y lo compara con el `puntajeMinimo`. Lo da por **Aprobado** o **No
@@ -446,7 +468,7 @@ paths:
   /actividades/{actividadId}/intentos:
     post:
       tags:
-      - Capitulos
+      - Progreso
       summary: Responder una actividad y recibir corrección y XP
       description: Registra un `IntentoActividad`, lo corrige al instante y devuelve la respuesta correcta
         y la explicación.
@@ -514,7 +536,7 @@ paths:
   /actividades/{actividadId}/pista:
     post:
       tags:
-      - Capitulos
+      - Gamificación
       summary: Pedir una pista (descuenta monedas)
       description: Descuenta `costoPista` monedas y devuelve la pista.
       operationId: pedirPista
