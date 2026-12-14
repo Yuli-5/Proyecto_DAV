@@ -16,7 +16,6 @@ Proyecto del **Equipo 2**, curso **1785 Desarrollo de Aplicaciones de Vanguardia
 - [API](#api)
 - [Funcionalidades de la entrega final](#funcionalidades-de-la-entrega-final)
 - [Imágenes en Docker Hub](#imágenes-en-docker-hub)
-- [Equipo y reparto](#equipo-y-reparto)
 
 ---
 
@@ -203,14 +202,8 @@ Todos los errores responden con el mismo formato:
 
 ### Endpoints de la entrega final
 
-| Método | Ruta | Qué hace | Rol |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/auth/recuperar-contrasena` | Genera un enlace para restablecer la contraseña | Público |
-| `POST` | `/auth/restablecer-contrasena` | Cambia la contraseña con el token del enlace y cierra todas las sesiones | Público |
-| `GET` | `/usuarios/me` | También devuelve `capitulosCompletados` e `insigniasObtenidas` del estudiante | Usuario |
-| `GET` | `/notificaciones` | Lista las notificaciones del usuario | Autenticado |
-| `PATCH` | `/notificaciones/{notificacionId}` | Marca una notificación como leída | Autenticado |
-| `POST` | `/notificaciones/leer-todas` | Marca todas las notificaciones como leídas | Autenticado |
+### TODO DESCRITO EN EL ARCHIVO `Manual Tecnico y de Usuario LinguArena`
+
 
 ---
 
