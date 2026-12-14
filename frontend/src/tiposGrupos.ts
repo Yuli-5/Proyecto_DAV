@@ -95,6 +95,9 @@ export interface CapituloResumen {
 export const formatoFecha = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString('es-HN', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
 
+// Una fecha sin hora (DATE de la base) se muestra como dd/mm/aaaa, sin que la zona horaria la corra de día
+export const formatoDia = (iso: string | null | undefined) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—');
+
 export const ETIQUETA_ESTADO: Record<EstadoCapitulo, string> = {
   bloqueado: 'Bloqueado',
   disponible: 'Sin iniciar',

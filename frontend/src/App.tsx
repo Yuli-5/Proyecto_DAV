@@ -17,6 +17,7 @@ import ProgresoEstudianteView from './views/ProgresoEstudianteView';
 import RecuperarContrasenaView from './views/RecuperarContrasenaView';
 import RestablecerContrasenaView from './views/RestablecerContrasenaView';
 import JugarCapituloView from './views/JugarCapituloView';
+import CampanaNotificaciones from './components/CampanaNotificaciones';
 import type { EstadoEstudiante } from './tiposJuego';
 
 type PantallaSinSesion = 'inicio' | 'login' | 'registro' | 'recuperar' | 'restablecer';
@@ -254,6 +255,7 @@ export default function App() {
           ))}
         </nav>
         <span className="app-usuario">{usuario.nombre}</span>
+        {usuario.rol === 'estudiante' && <CampanaNotificaciones navegar={navegar} />}
         <button className="btn btn-secundario" onClick={salir}>
           Salir
         </button>

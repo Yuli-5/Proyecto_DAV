@@ -1,0 +1,82 @@
+/* Campana de notificaciones de la barra */
+.campana { position: relative; }
+.campana-boton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+}
+.campana-boton:hover,
+.campana-boton[aria-expanded='true'] { background: var(--color-principal-suave); color: var(--color-principal); }
+.campana-contador {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.05rem;
+  min-width: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--color-error);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.15rem;
+  text-align: center;
+}
+
+.campana-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 30;
+  width: min(380px, 92vw);
+  max-height: 70vh;
+  overflow-y: auto;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra);
+}
+.campana-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+.campana-encabezado .btn-enlace:disabled { color: var(--color-texto-suave); cursor: default; text-decoration: none; }
+.campana-vacio { margin: 0; padding: 1.25rem 1rem; color: var(--color-texto-suave); text-align: center; }
+.campana-error { color: var(--color-error); }
+.campana-lista { list-style: none; margin: 0; padding: 0; }
+.campana-aviso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-bottom: 1px solid var(--color-borde);
+  background: transparent;
+  color: var(--color-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.campana-aviso:hover { background: var(--color-fondo); }
+.campana-aviso-nuevo { background: var(--color-principal-suave); }
+.campana-aviso-nuevo strong::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: var(--color-principal);
+}
+.campana-fecha { font-size: 0.85rem; color: var(--color-texto-suave); }

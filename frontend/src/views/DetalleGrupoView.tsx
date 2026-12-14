@@ -48,10 +48,12 @@ export default function DetalleGrupoView({ navegar, grupoId, usuario }: Props) {
   const volver = () => navegar(esDocente ? 'misGrupos' : 'unirseGrupo');
 
   if (cargando) return <p className="cargando">Cargando grupo...</p>;
-  if (error)
+  // Si el grupo no está en la lista del usuario (ya no existe o no es suyo), se avisa en vez de mostrar un grupo vacío
+  const mensajeError = error ?? (grupo ? null : 'No se encontró el grupo. Puede que ya no exista o que no pertenezca a tu cuenta.');
+  if (mensajeError)
     return (
       <div className="vista">
-        <Alert tipo="error">{error}</Alert>
+        <Alert tipo="error">{mensajeError}</Alert>
         <div>
           <Button variante="secundario" onClick={volver}>
             Volver
@@ -66,13 +68,13 @@ export default function DetalleGrupoView({ navegar, grupoId, usuario }: Props) {
         <button type="button" className="btn-enlace" onClick={volver}>
           ← Volver
         </button>
-        <h1>{grupo?.nombre ?? 'Grupo'}</h1>
+        <h1>{grupo!.nombre}</h1>
         <p className="texto-suave">
-          {grupo?.seccion ? `Sección ${grupo.seccion} · ` : ''}
-          {grupo?.totalEstudiantes ?? 0} estudiantes
-          {esDocente && grupo?.codigoInvitacion && (
+          {grupo!.seccion ? `Sección ${grupo!.seccion} · ` : ''}
+          {grupo!.totalEstudiantes} {grupo!.totalEstudiantes === 1 ? 'estudiante' : 'estudiantes'}
+          {esDocente && grupo!.codigoInvitacion && (
             <>
-              {' · '}Código: <code>{grupo.codigoInvitacion}</code>
+              {' · '}Código: <code>{grupo!.codigoInvitacion}</code>
             </>
           )}
         </p>

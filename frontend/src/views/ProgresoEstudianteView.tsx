@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { api, ApiError } from '../api';
 import { Alert, Button, Card } from '../components/ui';
 import type { Navegar } from '../tipos';
-import { ETIQUETA_ESTADO, formatoFecha, type ProgresoEstudianteGrupo } from '../tiposGrupos';
+import { ETIQUETA_ESTADO, formatoDia, formatoFecha, type ProgresoEstudianteGrupo } from '../tiposGrupos';
 
 type Props = { navegar: Navegar; grupoId: string; estudianteId: string };
 
@@ -36,7 +36,7 @@ export default function ProgresoEstudianteView({ navegar, grupoId, estudianteId 
     ['Nivel MCER', datos.nivelMCER ?? 'Sin prueba de nivel'],
     ['Nivel de jugador', datos.nivelJugador],
     ['Racha actual', `${datos.rachaActual} días`],
-    ['Último día activo', datos.ultimoDiaActivo ?? '—'],
+    ['Último día activo', formatoDia(datos.ultimoDiaActivo)],
     ['Capítulos aprobados', datos.capitulosCompletados],
   ];
 

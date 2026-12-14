@@ -3,6 +3,7 @@ import 'dotenv/config';
 import { app } from './app.js';
 import { pool } from './db.js';
 import { crearUsuariosSemilla } from './bootstrap/usuariosSemilla.js';
+import { crearDatosDemo } from './bootstrap/datosDemo.js';
 
 const INTENTOS = 15;
 const ESPERA_MS = 2000;
@@ -24,6 +25,8 @@ async function esperarBaseDeDatos() {
 async function iniciar() {
   await esperarBaseDeDatos();
   await crearUsuariosSemilla();
+  // Si falla (por ejemplo, dos réplicas a la vez en k8s), el servidor arranca igual
+  await crearDatosDemo().catch((error) => console.error('No se pudieron crear los datos demo:', error));
 
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, () => console.log(`API en http://localhost:${port}`));
