@@ -217,8 +217,8 @@ Todos los errores responden con el mismo formato:
 
 | Imagen | Tag | link |
 | :--- | :--- | :--- |
-| `<usuario-dockerhub>/linguarena-backend` | `v2` |  `https://hub.docker.com/repository/docker/hrivera2004/linguarena-backend/general` |
-| `<usuario-dockerhub>/linguarena-frontend` | `v2` | `https://hub.docker.com/repository/docker/hrivera2004/linguarena-frontend` |
+| `<usuario-dockerhub>/linguarena-backend` | `v2` |  `https://hub.docker.com/r/hrivera2004/linguarena-backend` |
+| `<usuario-dockerhub>/linguarena-frontend` | `v2` | `https://hub.docker.com/r/hrivera2004/linguarena-frontend` |
 
 Para volver a construirlas y subirlas:
 
