@@ -214,57 +214,20 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/NoAutenticado'
-  /usuarios/me/preferencias:
-    get:
-      tags:
-      - Cuenta
-      summary: Ver mis preferencias de notificación
-      description: Devuelve el recordatorio diario y los tipos de notificación desactivados.
-      operationId: obtenerMisPreferencias
-      responses:
-        '200':
-          description: Preferencias del usuario.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PreferenciasNotificacion'
-        '401':
-          $ref: '#/components/responses/NoAutenticado'
-    patch:
-      tags:
-      - Cuenta
-      summary: Editar mis preferencias de notificación
-      description: Actualiza solo los campos enviados. El recordatorio diario avisa antes de que el
-        estudiante pierda su racha.
-      operationId: actualizarMisPreferencias
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ActualizarPreferenciasRequest'
-      responses:
-        '200':
-          description: Preferencias actualizadas.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PreferenciasNotificacion'
-        '400':
-          $ref: '#/components/responses/SolicitudInvalida'
-        '401':
-          $ref: '#/components/responses/NoAutenticado'
   /notificaciones:
     get:
       tags:
       - Cuenta
       summary: Ver mis notificaciones
-      description: Lista las notificaciones del usuario en orden .
+      description: Lista las notificaciones del usuario, de la más nueva a la más vieja. Por ahora el único
+        tipo es `asignacion_nueva` (el docente asignó un capítulo a su grupo). Incluye `noLeidas`, el
+        total de no leídas, para mostrarlo en la campana.
+      operationId: listarMisNotificaciones
       parameters:
       - name: leida
         in: query
         required: false
-        description: Filtra por leídas o no leídas. Omitir = todas
+        description: Filtra por leídas (`true`) o no leídas (`false`). Omitir = todas.
         schema:
           type: boolean
       - $ref: '#/components/parameters/Pagina'
@@ -276,6 +239,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ListaNotificaciones'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
   /notificaciones/leer-todas:
     post:
       tags:
@@ -288,33 +255,13 @@ paths:
           description: Todas las notificaciones quedaron leídas.
         '401':
           $ref: '#/components/responses/NoAutenticado'
-  /notificaciones/dispositivos:
-    post:
-      tags:
-      - Cuenta
-      summary: Registrar el dispositivo para notificaciones push
-      description: La app móvil envía su token de push al iniciar sesión. Si el token ya estaba
-        registrado, solo se actualiza.
-      operationId: registrarDispositivo
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RegistrarDispositivoRequest'
-      responses:
-        '204':
-          description: Dispositivo registrado.
-        '400':
-          $ref: '#/components/responses/SolicitudInvalida'
-        '401':
-          $ref: '#/components/responses/NoAutenticado'
   /notificaciones/{notificacionId}:
     patch:
       tags:
       - Cuenta
       summary: Marcar una notificación como leída o no leída
-      description: Solo el dueño de la notificación puede cambiarla.
+      description: Solo el dueño de la notificación puede cambiarla; si es de otro usuario responde 404.
+      operationId: marcarNotificacion
       parameters:
       - $ref: '#/components/parameters/NotificacionId'
       requestBody:
@@ -330,6 +277,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Notificacion'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
         '404':
           $ref: '#/components/responses/NoEncontrado'
   /insignias: # Get todas las insignias
@@ -1387,12 +1338,9 @@ components:
           $ref: '#/components/schemas/Tokens'
     TipoNotificacion:
       type: string
+      description: Por ahora solo existe `asignacion_nueva`.
       enum:
-      - racha_en_riesgo
       - asignacion_nueva
-      - asignacion_por_vencer
-      - capitulo_desbloqueado
-      - insignia_obtenida
     Usuario:
       type: object
       description: Clase base abstracta. Nunca se devuelve sola; siempre como Estudiante, Docente o Administrador.
@@ -1523,13 +1471,13 @@ components:
           $ref: '#/components/schemas/TipoNotificacion'
         titulo:
           type: string
-          example: Tu racha está en riesgo
+          example: Nuevo capítulo asignado
         mensaje:
           type: string
-          example: Completa una actividad hoy para no perder tu racha de 4 días.
+          example: 'Tu docente asignó "Cap. 2: Primer día" (Mi primer día) en el grupo "Inglés 1368".'
         datos:
           type: object
-          description: Referencias al recurso relacionado (por ejemplo, el capítulo o la asignación).
+          description: Referencias al recurso relacionado (grupoId, asignacionId, capituloId y fechaLimite).
           additionalProperties: true
           example:
             capituloId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
@@ -1597,61 +1545,6 @@ components:
           format: password
           minLength: 8
           description: Debe ser distinta de la actual.
-    RecordatorioDiario:
-      type: object
-      required:
-      - activo
-      properties:
-        activo:
-          type: boolean
-        hora:
-          type: string
-          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
-          description: Hora local del recordatorio, en formato HH:mm.
-    PreferenciasNotificacion:
-      type: object
-      description: Preferencias de notificación del usuario.
-      required:
-      - recordatorioDiario
-      - tiposDesactivados
-      properties:
-        recordatorioDiario:
-          $ref: '#/components/schemas/RecordatorioDiario'
-        zonaHoraria:
-          type: string
-          description: Zona horaria IANA para enviar el recordatorio a la hora local.
-        tiposDesactivados:
-          type: array
-          description: Tipos de notificación que el usuario no quiere recibir.
-          items:
-            $ref: '#/components/schemas/TipoNotificacion'
-    ActualizarPreferenciasRequest:
-      type: object
-      minProperties: 1
-      properties:
-        recordatorioDiario:
-          $ref: '#/components/schemas/RecordatorioDiario'
-        zonaHoraria:
-          type: string
-        tiposDesactivados:
-          type: array
-          items:
-            $ref: '#/components/schemas/TipoNotificacion'
-    RegistrarDispositivoRequest:
-      type: object
-      required:
-      - token
-      - plataforma
-      properties:
-        token:
-          type: string
-          description: Token de notificaciones push del dispositivo (por ejemplo, de Firebase).
-        plataforma:
-          type: string
-          enum:
-          - android
-          - ios
-          - web
     EstadoCapitulo:
       type: string
       enum:

@@ -466,3 +466,23 @@ CREATE TABLE IF NOT EXISTS asignaciones (
 CREATE INDEX IF NOT EXISTS idx_grupos_docente ON grupos(docente_id);
 CREATE INDEX IF NOT EXISTS idx_grupo_estudiantes_estudiante ON grupo_estudiantes(estudiante_id);
 CREATE INDEX IF NOT EXISTS idx_asignaciones_grupo ON asignaciones(grupo_id);
+
+
+-- =====================================================================
+-- notificaciones (versión simple: solo avisos dentro de la web)
+-- =====================================================================
+
+-- Un aviso para un usuario. Hoy el único tipo es 'asignacion_nueva' (el docente asignó un capítulo).
+-- "datos" guarda referencias al recurso (grupoId, capituloId, fechaLimite...) para que la web pueda abrirlo.
+CREATE TABLE IF NOT EXISTS notificaciones (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    usuario_id UUID NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    tipo VARCHAR(40) NOT NULL CHECK (tipo IN ('asignacion_nueva')),
+    titulo VARCHAR(120) NOT NULL,
+    mensaje TEXT,
+    datos JSONB NOT NULL DEFAULT '{}'::jsonb,
+    leida BOOLEAN NOT NULL DEFAULT FALSE,
+    creada_en TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_notificaciones_usuario ON notificaciones(usuario_id, creada_en DESC);

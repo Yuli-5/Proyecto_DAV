@@ -1,12 +1,14 @@
 // Service de grupos: reglas de negocio y permisos (RN-07, RN-08)
 // Usa los services de otros módulos, nunca sus repositories:
 //   usuarios (I1): obtenerPerfil · capitulos (I2): resumenCapitulo · progreso (I3): progresoDe, estadoCapitulo
+//   notificaciones (I4): notificarAsignacionNueva
 import crypto from 'node:crypto';
 import { AppError } from '../../shared/errores.js';
 import type { Rol } from '../../shared/auth.js';
 import { obtenerPerfil } from '../usuarios.js';
 import { resumenCapitulo } from '../capitulos/capitulos.service.js';
 import { estadoCapitulo, progresoDe } from '../progreso/progreso.service.js';
+import { notificarAsignacionNueva } from '../notificaciones/notificaciones.service.js';
 import * as repo from './grupos.repository.js';
 import type { FilaAsignacion, FilaGrupo } from './grupos.repository.js';
 
@@ -129,20 +131,39 @@ function aAsignacion(f: FilaAsignacion, r?: Resumen) {
 
 // POST /grupos/{grupoId}/asignaciones
 export async function asignarCapitulo(docenteId: string, grupoId: string, capituloId: string, fechaLimite: string) {
-  await grupoDelDocente(docenteId, grupoId);
+  const grupo = await grupoDelDocente(docenteId, grupoId);
 
   // Solo se asignan capítulos que existen y están publicados (RN-09)
   const capitulo = await resumenCapitulo(capituloId);
   if (!capitulo || !capitulo.publicado)
     throw new AppError(404, 'NO_ENCONTRADO', 'El capítulo no existe o su storyline no está publicada.');
 
+  let asignacion: FilaAsignacion;
   try {
-    return aAsignacion(await repo.crearAsignacion(grupoId, capituloId, fechaLimite), capitulo);
+    asignacion = await repo.crearAsignacion(grupoId, capituloId, fechaLimite);
   } catch (error) {
     if (esDuplicado(error))
       throw new AppError(409, 'ASIGNACION_DUPLICADA', 'Ese capítulo ya está asignado a este grupo.');
     throw error;
   }
+
+  // Un aviso para cada estudiante del grupo. Si falla, la asignación ya quedó creada: solo se registra el error.
+  try {
+    await notificarAsignacionNueva(await repo.idsDeEstudiantes(grupoId), {
+      grupoId,
+      grupoNombre: grupo.nombre,
+      asignacionId: asignacion.id,
+      capituloId,
+      capituloTitulo: capitulo.titulo,
+      capituloNumero: capitulo.numero,
+      storylineTitulo: capitulo.storylineTitulo,
+      fechaLimite,
+    });
+  } catch (error) {
+    console.error('No se pudieron crear las notificaciones de la asignación:', error);
+  }
+
+  return aAsignacion(asignacion, capitulo);
 }
 
 // GET /grupos/{grupoId}/asignaciones: el docente dueño o un estudiante del grupo (RN-07)
